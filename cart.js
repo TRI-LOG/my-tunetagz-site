@@ -6,6 +6,7 @@
   'use strict';
 
   const STORAGE_KEY = 'tunetagz_cart_v1';
+  const MAX_ORDER_QTY = 3;
 
   // Product metadata helper
   const PRODUCT_META = {
@@ -92,6 +93,12 @@
 
     addItem(itemData) {
       const items = this.getCart();
+      const addQty = parseInt(itemData.quantity, 10) || 1;
+      const currentTotalQty = this.getTotals(items).totalQty;
+      if (currentTotalQty + addQty > MAX_ORDER_QTY) {
+        showCartToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order.`);
+        return false;
+      }
       // Match existing item if product key, duo separate mode, songs, engravings, text sizes, finish, back customization, code image, nfc and gift box are identical
       const existingIdx = items.findIndex(i =>
         i.productKey === itemData.productKey &&
@@ -156,12 +163,21 @@
       const items = this.getCart();
       const idx = items.findIndex(i => i.id === itemId);
       if (idx > -1) {
+        if (delta > 0) {
+          const currentTotalQty = this.getTotals(items).totalQty;
+          if (currentTotalQty + delta > MAX_ORDER_QTY) {
+            showCartToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order.`);
+            return false;
+          }
+        }
         items[idx].quantity += delta;
         if (items[idx].quantity <= 0) {
           items.splice(idx, 1);
         }
         this.saveCart(items);
+        return true;
       }
+      return false;
     },
 
     removeItem(itemId) {
@@ -682,14 +698,12 @@
     document.getElementById('tzBtnProceedCheckout').addEventListener('click', () => {
       closeCartDrawer();
       if (window.location.pathname.endsWith('order.html')) {
-        const shippingForm = document.getElementById('shippingForm') || document.querySelector('.summary-card');
-        if (shippingForm) {
-          shippingForm.scrollIntoView({ behavior: 'smooth' });
-          const firstInput = shippingForm.querySelector('input');
-          if (firstInput) firstInput.focus();
+        const checkoutCard = document.querySelector('.summary-card') || document.querySelector('.order-actions');
+        if (checkoutCard) {
+          checkoutCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       } else {
-        window.location.href = 'order.html#shippingForm';
+        window.location.href = 'order.html#checkoutSummary';
       }
     });
 
@@ -822,7 +836,7 @@
               <div class="tz-item-qty">
                 <button type="button" class="tz-qty-btn" data-action="decrease" data-id="${item.id}">-</button>
                 <span class="tz-qty-num">${item.quantity}</span>
-                <button type="button" class="tz-qty-btn" data-action="increase" data-id="${item.id}">+</button>
+                <button type="button" class="tz-qty-btn" data-action="increase" data-id="${item.id}" style="${totals.totalQty >= MAX_ORDER_QTY ? 'opacity:0.4; cursor:not-allowed;' : ''}" title="${totals.totalQty >= MAX_ORDER_QTY ? 'Maximum 3 keychains per order' : 'Increase quantity'}">+</button>
               </div>
               <div class="tz-item-price">₹${lineItemSubtotal}</div>
             </div>

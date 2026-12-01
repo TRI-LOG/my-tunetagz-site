@@ -356,7 +356,8 @@ function sendOrderEmailNotification(payload, items) {
             '<tr><td style="padding:4px 0; width:130px; color:#94a3b8;">Customer Name:</td><td style="padding:4px 0; font-weight:bold; color:#fff;">' + payload.customerName + '</td></tr>' +
             '<tr><td style="padding:4px 0; color:#94a3b8;">Phone:</td><td style="padding:4px 0;"><a href="tel:' + payload.phone + '" style="color:#22c55e; text-decoration:none; font-weight:bold;">' + payload.phone + '</a> (<a href="https://wa.me/91' + payload.phone.replace(/[^0-9]/g, '') + '" style="color:#22c55e; text-decoration:none;">Open WhatsApp ↗</a>)</td></tr>' +
             '<tr><td style="padding:4px 0; color:#94a3b8;">Shipping Address:</td><td style="padding:4px 0; color:#f1eada;">' + (payload.fullAddress || payload.address) + '</td></tr>' +
-            '<tr><td style="padding:4px 0; color:#94a3b8;">Checkout Channel:</td><td style="padding:4px 0; color:#e2e8f0;">' + payload.channel + '</td></tr>' +
+            '<tr><td style="padding:4px 0; color:#94a3b8;">Checkout Channel:</td><td style="padding:4px 0; color:#e2e8f0;">' + (payload.channel || payload.paymentMethod || 'Online Checkout') + '</td></tr>' +
+            '<tr><td style="padding:4px 0; color:#94a3b8;">Payment Status:</td><td style="padding:4px 0; font-weight:bold; color:#22c55e;">' + (payload.paymentStatus || 'Pending Verification') + '</td></tr>' +
           '</table>' +
         '</div>' +
 

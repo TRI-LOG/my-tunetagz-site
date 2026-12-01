@@ -1907,7 +1907,7 @@
     /* Finish radio buttons */
     .finish-options {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
     .finish-btn {
@@ -1939,9 +1939,13 @@
       border-style: dashed;
       border-color: rgba(148, 163, 184, 0.35);
       background: rgba(255, 255, 255, 0.02);
+      opacity: 0.55;
+      cursor: not-allowed;
     }
     .finish-btn.finish-upcoming:hover {
-      border-color: rgba(148, 163, 184, 0.6);
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.04);
+      transform: none;
     }
     .finish-btn.finish-upcoming.active {
       border-color: #94a3b8;
@@ -2275,35 +2279,40 @@
 
     /* ── ACTION BUTTONS ── */
     .order-actions {
-      margin-top: 24px;
+      margin-top: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
     }
     .btn-order-wa {
       background: #25d366;
       color: #060405;
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 16px 24px;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      width: 160px;
+      height: 45px;
+      padding: 0 12px;
       border: none;
       border-radius: 3px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
+      text-align: left;
       text-decoration: none;
-      box-shadow: 0 8px 24px rgba(37,211,102,0.25);
+      box-shadow: 0 4px 14px rgba(37,211,102,0.2);
       transition: transform 0.18s, box-shadow 0.2s, background 0.2s;
+      box-sizing: border-box;
     }
     .btn-order-wa:hover {
       background: #2ee26f;
-      transform: translateY(-2px);
-      box-shadow: 0 12px 30px rgba(37,211,102,0.4);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37,211,102,0.35);
     }
     .btn-order-wa:active { transform: scale(0.98); }
 
@@ -2354,6 +2363,96 @@
       background: #ffffff;
       transform: translateY(-2px);
       box-shadow: 0 6px 20px rgba(255,255,255,0.2);
+    }
+
+    /* ── RAZORPAY SECURE CHECKOUT BOX ── */
+    .razorpay-payment-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+    }
+    .rzp-btn-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 42px;
+    }
+    .rzp-btn-wrap form {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .rzp-btn-slot {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+    .order-divider {
+      width: 160px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: rgba(241, 234, 218, 0.4);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .order-divider::before,
+    .order-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--surface-border);
+    }
+
+    /* ── ORDER SUCCESS RECEIPT MODAL ── */
+    .receipt-box {
+      background: rgba(3, 12, 7, 0.75);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 6px;
+      padding: 16px;
+      margin: 18px 0;
+      text-align: left;
+      font-size: 0.8rem;
+      color: var(--cream);
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(241, 234, 218, 0.12);
+    }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .receipt-val {
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+    .receipt-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
     }
 
     .trust-badges {
@@ -2782,18 +2881,18 @@
         margin-left: 0 !important;
       }
 
-      /* Compact 2-Column Filament Swatch Selector */
+      /* Compact 3-Column Filament Swatch Selector */
       .finish-options {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 8px !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
       }
       .finish-btn {
         flex-direction: column;
-        padding: 9px 6px;
+        padding: 9px 4px;
         font-size: 0.7rem;
         text-align: center;
-        gap: 5px;
-        min-height: 52px;
+        gap: 4px;
+        min-height: 48px;
         justify-content: center;
       }
       .finish-dot {
@@ -3112,11 +3211,11 @@
               <div class="opt-sub">Ships in 24–48h</div>
             </div>
 
-            <div class="prod-option" data-product="spt001" data-price="249" data-status="pooled" role="radio" aria-checked="false" tabindex="0">
-              <span class="opt-status-pill pill-optin"><span class="pill-dot"></span>Opt-In Pool</span>
+            <div class="prod-option opt-coming-soon" data-product="spt001" data-price="249" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
+              <span class="opt-status-pill pill-coming"><span class="pill-dot"></span>Coming Soon</span>
               <div class="opt-name">Spotify Code Tag</div>
               <div class="opt-price">₹249</div>
-              <div class="opt-sub sub-optin">Batch #1 • 72% Filled</div>
+              <div class="opt-sub">Next Batch Drop</div>
             </div>
 
             <div class="prod-option opt-coming-soon" data-product="nfc001" data-price="199" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
@@ -3133,24 +3232,24 @@
               <div class="opt-sub">Next Couple Drop</div>
             </div>
 
-            <div class="prod-option opt-out-of-stock" data-product="rky001" data-price="300" data-status="out_of_stock" role="radio" aria-checked="false" tabindex="0">
-              <span class="opt-status-pill pill-oos"><span class="pill-dot"></span>Out of Stock</span>
+            <div class="prod-option opt-coming-soon" data-product="rky001" data-price="300" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
+              <span class="opt-status-pill pill-coming"><span class="pill-dot"></span>Coming Soon</span>
               <div class="opt-name">Rocky Keychain</div>
               <div class="opt-price">₹300</div>
-              <div class="opt-sub sub-oos">Restock Soon</div>
+              <div class="opt-sub">Next Batch Drop</div>
             </div>
 
           </div>
 
           <!-- Product Availability & Pooled Selling Explainer Banner -->
           <div class="model-status-banners" style="margin-top: 14px;">
-            <!-- 1. Available Now Box (Default for Metal Tag) -->
+            <!-- 1. Available Now Box (Default for Metal Tag & Vinyl Tag) -->
             <div class="in-stock-box" id="inStockBox" style="background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.3); border-radius:6px; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <div style="display:flex; align-items:center; gap:10px;">
                 <span class="opt-status-pill pill-instock" style="margin-bottom:0;"><span class="pill-dot"></span>IN STOCK</span>
-                <span style="font-family:'Space Grotesk', sans-serif; font-size:0.85rem; font-weight:600; color:var(--cream);">Available for Immediate Order • Ships in 24–48 Hours</span>
+                <span id="inStockTitle" style="font-family:'Space Grotesk', sans-serif; font-size:0.85rem; font-weight:600; color:var(--cream);">Available for Immediate Order • Ships in 24–48 Hours</span>
               </div>
-              <span style="font-family:'DM Mono', monospace; font-size:0.75rem; color:#22c55e; font-weight:600;">Launch Offer: ₹169 <span style="text-decoration:line-through; color:var(--muted); font-size:0.7rem; margin-left:3px;">₹279</span></span>
+              <span id="inStockOffer" style="font-family:'DM Mono', monospace; font-size:0.75rem; color:#22c55e; font-weight:600;">Launch Offer: ₹169 <span style="text-decoration:line-through; color:var(--muted); font-size:0.7rem; margin-left:3px;">₹279</span></span>
             </div>
 
             <!-- 2. Opt-In Pooled Selling Box (For Spotify Code Tag) -->
@@ -3770,23 +3869,19 @@
 
             <div class="form-group" id="plaInlayGroup" style="display: none;">
               <label class="form-label">
-                <span>3D Printed PLA Filament Tone</span>
+                <span>3D Printed PLA Filament Tone <small style="color:var(--gold); font-size:0.75rem; font-weight:600;">(Silk Gold PLA Available for Order)</small></span>
               </label>
               <div class="finish-options">
-                <div class="finish-btn active" data-finish="Silk Gold PLA" title="Matte Black base with Silk Gold PLA filament inlay">
+                <div class="finish-btn active" data-finish="Silk Gold PLA" title="Matte Black base with Silk Gold PLA filament inlay (Available for Order)">
                   <span class="finish-dot" style="background:#e5b84c; box-shadow:0 0 6px rgba(229,184,76,0.85);"></span>
                   <span>Matte Black + Gold PLA</span>
                 </div>
-                <div class="finish-btn" data-finish="Stealth Black PLA" title="Matte Black base with Stealth Black PLA filament">
-                  <span class="finish-dot" style="background:#111; border:1px solid rgba(255,255,255,0.35); box-shadow:0 0 6px rgba(0,0,0,0.9);"></span>
-                  <span>Stealth Black PLA</span>
-                </div>
-                <div class="finish-btn finish-upcoming" data-finish="Silk Silver PLA" title="Matte Black base with Silk Silver PLA filament inlay (Upcoming)">
+                <div class="finish-btn finish-upcoming" data-finish="Silk Silver PLA" title="Matte Black base with Silk Silver PLA filament inlay (Upcoming / Not Available for Order)">
                   <span class="finish-dot" style="background:#f1f5f9; box-shadow:0 0 6px rgba(255,255,255,0.85);"></span>
                   <span>Matte Black + Silver PLA</span>
                   <span class="finish-pill-upcoming">UPCOMING</span>
                 </div>
-                <div class="finish-btn finish-upcoming" data-finish="Emerald PLA" title="Matte Black base with Emerald Green PLA filament inlay (Upcoming)">
+                <div class="finish-btn finish-upcoming" data-finish="Emerald PLA" title="Matte Black base with Emerald Green PLA filament inlay (Upcoming / Not Available for Order)">
                   <span class="finish-dot" style="background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,0.85);"></span>
                   <span>Matte Black + Emerald PLA</span>
                   <span class="finish-pill-upcoming">UPCOMING</span>
@@ -3810,7 +3905,7 @@
           <!-- Quantity & Add-on -->
           <div style="margin-top: 24px;">
             <div class="form-group" style="margin-bottom: 14px;">
-              <label class="form-label">Quantity</label>
+              <label class="form-label"><span>Quantity</span> <small style="color:var(--muted); font-size:0.74rem; font-family:'DM Mono', monospace;">Max 3 per order</small></label>
               <div class="qty-picker">
                 <button type="button" class="qty-btn" id="qtyMinus" aria-label="Decrease quantity">-</button>
                 <div class="qty-val" id="qtyVal">1</div>
@@ -3860,41 +3955,15 @@
 
       </div>
 
-      <!-- RIGHT COLUMN: SHIPPING & CHECKOUT -->
-      <div class="order-right">
+      <!-- RIGHT COLUMN: ORDER SUMMARY & CHECKOUT -->
+      <div class="order-right" id="checkoutSummary">
         
         <div class="order-card summary-card">
-          <h2 class="card-title"><span class="step-num">2</span> Shipping Details</h2>
+          <h2 class="card-title"><span class="step-num">2</span> Order Summary &amp; Checkout</h2>
 
           <form id="shippingForm" onsubmit="return false;">
-            <div class="form-group">
-              <label class="form-label" for="custName"><span>Full Name <span class="req-star">*</span></span></label>
-              <input type="text" id="custName" class="form-input" placeholder="" required />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="custPhone"><span>WhatsApp Number <span class="req-star">*</span></span> <small>For Shipping Updates</small></label>
-              <input type="tel" id="custPhone" class="form-input" placeholder="" required />
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="custAddress"><span>Full Delivery Address <span class="req-star">*</span></span></label>
-              <textarea id="custAddress" class="form-textarea" rows="2" placeholder="" required></textarea>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label" for="custCity"><span>City <span class="req-star">*</span></span></label>
-                <input type="text" id="custCity" class="form-input" placeholder="" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="custPincode"><span>Pincode <span class="req-star">*</span></span></label>
-                <input type="text" id="custPincode" class="form-input" maxlength="6" placeholder="" required />
-              </div>
-            </div>
-
             <!-- Price Breakdown -->
-            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--surface-border);">
+            <div>
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                 <span style="font-family:'DM Mono', monospace; font-size:0.75rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--cream); font-weight:600;">
                   Items In Your Order (<span id="summaryCartBadgeCount">1</span>)
@@ -3940,11 +4009,30 @@
               </div>
             </div>
 
+          </form>
+
             <!-- Order Action Buttons -->
             <div class="order-actions">
+              <!-- Razorpay Secure Online Payment (Metal Keychain Only: 1, 2, or 3 Keychains) -->
+              <div class="razorpay-payment-box" id="razorpayPaymentBox">
+                <div class="rzp-btn-wrap" id="razorpayBtnWrap">
+                  <div class="rzp-btn-slot" id="rzpSlot1" data-qty="1">
+                    <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6rupM9Ml50q3e" async> </script> </form>
+                  </div>
+                  <div class="rzp-btn-slot" id="rzpSlot2" data-qty="2" style="display:none;">
+                    <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6rUXnx366cum7" async> </script> </form>
+                  </div>
+                  <div class="rzp-btn-slot" id="rzpSlot3" data-qty="3" style="display:none;">
+                    <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6s2ByAZ1P38lZ" async> </script> </form>
+                  </div>
+                </div>
+              </div>
+
+              <div class="order-divider" id="orderActionDivider"><span>or</span></div>
+
               <button type="button" class="btn-order-wa" id="btnOrderWhatsapp">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg>
-                Payment through WhatsApp Redirect
+                <svg width="17" height="17" style="flex-shrink:0;" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg>
+                <span>Payment through WhatsApp</span>
               </button>
             </div>
 
@@ -3954,8 +4042,6 @@
               <div class="trust-item"><span>✓</span> Spotify Scannable Code</div>
               <div class="trust-item"><span>✓</span> 5-7 Days All-India Delivery</div>
             </div>
-
-          </form>
         </div>
 
       </div>
@@ -4019,6 +4105,63 @@
       <div class="crop-modal-footer">
         <button type="button" class="crop-btn-cancel" id="btnCropCancel">Cancel</button>
         <button type="button" class="crop-btn-apply" id="btnCropApply">✓ Apply Crop & Engrave (+₹99)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER CONFIRMATION & RECEIPT MODAL -->
+  <div class="modal-overlay" id="orderSuccessModal" role="dialog" aria-modal="true" aria-labelledby="successModalTitle">
+    <div class="modal-content">
+      <div style="width:58px; height:58px; border-radius:50%; background:rgba(34,197,94,0.16); border:2px solid #22c55e; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:1.75rem; color:#22c55e;">✓</div>
+      <h2 id="successModalTitle" style="font-family:'Space Grotesk', sans-serif; font-size:1.45rem; font-weight:700; color:var(--cream); margin-bottom:6px;">
+        Payment Confirmed &amp; Order Placed
+      </h2>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Your custom TuneTagZ keychain order has been securely confirmed and queued for precision crafting.
+      </p>
+
+      <div class="receipt-box" id="orderReceiptDetails">
+        <div class="receipt-row">
+          <span class="receipt-label">Order Number</span>
+          <span class="receipt-val" id="rcptOrderId" style="color:#22c55e;">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Razorpay Payment ID</span>
+          <span class="receipt-val" id="rcptPaymentId" style="font-family:'DM Mono', monospace;">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Payment Status</span>
+          <span class="receipt-val" style="color:#22c55e;">PAID &amp; VERIFIED</span>
+        </div>
+        <div class="receipt-row" id="rcptCustomerRow" style="display:none;">
+          <span class="receipt-label">Customer</span>
+          <span class="receipt-val" id="rcptCustomer">—</span>
+        </div>
+        <div class="receipt-row" id="rcptAddressRow" style="display:none;">
+          <span class="receipt-label">Shipping To</span>
+          <span class="receipt-val" id="rcptAddress">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Order Summary</span>
+          <span class="receipt-val" id="rcptItems">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-label">Amount Paid</span>
+          <span class="receipt-val" id="rcptAmount" style="color:#22c55e; font-size:0.95rem;">—</span>
+        </div>
+      </div>
+
+      <p style="font-family:'DM Mono', monospace; font-size:0.66rem; color:rgba(241,234,218,0.6); line-height:1.45;">
+        🔒 Secured by Razorpay. Your delivery details are stored solely for order fulfillment. Tracked shipping takes 5–7 working days across India.
+      </p>
+
+      <div class="receipt-actions">
+        <button type="button" class="btn-order-direct" id="btnPrintReceipt" style="padding:11px 18px;">
+          🖨️ Save / Print Receipt
+        </button>
+        <button type="button" class="btn-order-ig" id="btnCloseSuccessModal" style="padding:11px 18px;">
+          Continue Shopping
+        </button>
       </div>
     </div>
   </div>
@@ -4932,6 +5075,14 @@
         valid = false;
       }
 
+      // 1.5. Validate filament tone availability for PLA products
+      if (state.product === 'spt001' || state.product === 'nfc001' || state.product === 'duo001') {
+        if (state.finish !== 'Silk Gold PLA') {
+          showToast('⚠️ Selected filament tone is upcoming and not available for order. Please select Silk Gold PLA.');
+          valid = false;
+        }
+      }
+
       // 2. If Spotify Duo Set with separate details is enabled:
       if (state.product === 'duo001' && state.isDuoSeparate) {
         const spotifyVal2 = spotifyUrl2Input ? spotifyUrl2Input.value.trim() : '';
@@ -5020,11 +5171,22 @@
       const btnStickyOrder = document.getElementById('mobileStickyBtnOrder');
       const btnStickyCart = document.getElementById('mobileStickyBtnCart');
 
+      const inStockTitle = document.getElementById('inStockTitle');
+      const inStockOffer = document.getElementById('inStockOffer');
+
+      const rzpBox = document.getElementById('razorpayPaymentBox');
+      const rzpDivider = document.getElementById('orderActionDivider');
+      const isOrderable = (key === 'mtl001');
+      if (rzpBox) rzpBox.style.display = isOrderable ? 'flex' : 'none';
+      if (rzpDivider) rzpDivider.style.display = isOrderable ? 'flex' : 'none';
+
       if (key === 'mtl001') {
         if (inStockBox) inStockBox.style.display = 'flex';
         if (pooledBox) pooledBox.style.display = 'none';
         if (waitlistBox) waitlistBox.style.display = 'none';
-        if (btnWa) btnWa.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> Payment through WhatsApp Redirect';
+        if (inStockTitle) inStockTitle.textContent = 'Available for Immediate Order • Ships in 24–48 Hours';
+        if (inStockOffer) inStockOffer.innerHTML = 'Launch Offer: ₹169 <span style="text-decoration:line-through; color:var(--muted); font-size:0.7rem; margin-left:3px;">₹279</span>';
+        if (btnWa) btnWa.innerHTML = '<svg width="17" height="17" style="flex-shrink:0;" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> <span>Payment through WhatsApp</span>';
         if (btnAddCart) {
           btnAddCart.innerHTML = 'Add Metal Tag to Cart';
           btnAddCart.style.opacity = '1';
@@ -5032,52 +5194,31 @@
         }
         if (btnStickyOrder) btnStickyOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> <span>Order Metal (₹169)</span>';
         if (btnStickyCart) btnStickyCart.style.display = 'inline-flex';
-      } else if (key === 'spt001') {
-        if (inStockBox) inStockBox.style.display = 'none';
-        if (pooledBox) pooledBox.style.display = 'block';
-        if (waitlistBox) waitlistBox.style.display = 'none';
-        if (btnWa) btnWa.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> Opt-In & Join Batch Pool (₹249)';
-        if (btnAddCart) {
-          btnAddCart.innerHTML = 'Opt-In to Cart (Batch Pool)';
-          btnAddCart.style.opacity = '1';
-          btnAddCart.style.pointerEvents = 'auto';
-        }
-        if (btnStickyOrder) btnStickyOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> <span>Join Pool (₹249)</span>';
-        if (btnStickyCart) btnStickyCart.style.display = 'inline-flex';
       } else {
         if (inStockBox) inStockBox.style.display = 'none';
         if (pooledBox) pooledBox.style.display = 'none';
         if (waitlistBox) {
           waitlistBox.style.display = 'block';
-          if (key === 'rky001') {
-            if (waitlistBadge) {
-              waitlistBadge.className = 'opt-status-pill pill-oos';
-              waitlistBadge.innerHTML = '<span class="pill-dot"></span>OUT OF STOCK';
-            }
-            if (waitlistTitle) waitlistTitle.innerHTML = '<span style="text-decoration: line-through; text-decoration-color: rgba(239, 68, 68, 0.7); text-decoration-thickness: 1.5px; opacity: 0.85;">Rocky Keychain</span> — Temporarily Out of Stock';
-            if (waitlistDesc) waitlistDesc.textContent = 'We are currently restocking the Rocky 3D figure line. Join the restock notification list on WhatsApp.';
-            if (btnWa) btnWa.innerHTML = 'Notify on Restock via WhatsApp';
-            if (btnAddCart) {
-              btnAddCart.innerHTML = 'Out of Stock';
-              btnAddCart.style.opacity = '0.5';
-              btnAddCart.style.pointerEvents = 'none';
-            }
-            if (btnStickyOrder) btnStickyOrder.innerHTML = '<span>Restock List</span>';
-          } else {
-            if (waitlistBadge) {
-              waitlistBadge.className = 'opt-status-pill pill-coming';
-              waitlistBadge.innerHTML = '<span class="pill-dot"></span>COMING SOON';
-            }
-            if (waitlistTitle) waitlistTitle.textContent = (key === 'duo001' ? 'Spotify Duo Set — Next Couple Drop' : 'Vinyl Record NFC Tag — Next Batch Drop');
-            if (waitlistDesc) waitlistDesc.textContent = 'Only Spotify Metal Tag is currently in stock, and Spotify Code Tag is open for Pooled Selling. Tap below to join our priority drop waitlist.';
-            if (btnWa) btnWa.innerHTML = 'Join Waitlist via WhatsApp';
-            if (btnAddCart) {
-              btnAddCart.innerHTML = 'Coming Soon (Waitlist Only)';
-              btnAddCart.style.opacity = '0.5';
-              btnAddCart.style.pointerEvents = 'none';
-            }
-            if (btnStickyOrder) btnStickyOrder.innerHTML = '<span>Waitlist</span>';
+          if (waitlistBadge) {
+            waitlistBadge.className = 'opt-status-pill pill-coming';
+            waitlistBadge.innerHTML = '<span class="pill-dot"></span>COMING SOON';
           }
+          const comingTitles = {
+            'spt001': 'Spotify Code Tag — Coming Soon',
+            'nfc001': 'Vinyl Record NFC Tag — Coming Soon',
+            'duo001': 'Spotify Duo Set — Coming Soon',
+            'rky001': 'Rocky Keychain — Coming Soon'
+          };
+          if (waitlistTitle) waitlistTitle.textContent = comingTitles[key] || `${name} — Coming Soon`;
+          if (waitlistDesc) waitlistDesc.textContent = 'Only the Spotify Metal Tag is currently available for order. This model is coming soon — tap below to join our priority drop waitlist on WhatsApp.';
+          if (btnWa) btnWa.innerHTML = 'Join Waitlist via WhatsApp';
+          if (btnAddCart) {
+            btnAddCart.innerHTML = 'Coming Soon (Waitlist Only)';
+            btnAddCart.style.opacity = '0.5';
+            btnAddCart.style.pointerEvents = 'none';
+          }
+          if (btnStickyOrder) btnStickyOrder.innerHTML = '<span>Waitlist</span>';
+          if (btnStickyCart) btnStickyCart.style.display = 'none';
         }
       }
 
@@ -5155,7 +5296,7 @@
       const visualizerInlayText = document.getElementById('visualizerInlayText');
 
       if (key === 'duo001') {
-        const validPlaFinishes = ['Silk Gold PLA', 'Stealth Black PLA', 'Silk Silver PLA', 'Emerald PLA'];
+        const validPlaFinishes = ['Silk Gold PLA'];
         const currentPla = validPlaFinishes.includes(state.finish) ? state.finish : 'Silk Gold PLA';
         state.finish = currentPla;
         if (plaInlayGroup) plaInlayGroup.style.display = 'block';
@@ -5188,7 +5329,7 @@
         updateNfcKeychainIndicator(state.hasNfc);
         updateDuoFrontModelImage();
       } else if (key === 'nfc001') {
-        const validPlaFinishes = ['Silk Gold PLA', 'Stealth Black PLA', 'Silk Silver PLA', 'Emerald PLA'];
+        const validPlaFinishes = ['Silk Gold PLA'];
         const currentPla = validPlaFinishes.includes(state.finish) ? state.finish : 'Silk Gold PLA';
         state.finish = currentPla;
         if (plaInlayGroup) plaInlayGroup.style.display = 'block';
@@ -5208,8 +5349,10 @@
         if (flipHint) flipHint.style.display = 'none';
         if (vinylWrap) vinylWrap.style.display = 'flex';
         if (keychainNfcIndicator) keychainNfcIndicator.style.display = 'none';
+        const hasNfcLink = Boolean(state.spotifyUrl || state.uploadedCodeImg);
         if (sampleRefBadge) {
-          sampleRefBadge.textContent = 'Vinyl NFC Model (For Reference Only)';
+          sampleRefBadge.textContent = hasNfcLink ? 'Vinyl Record NFC Tag • Live Spotify Link ✓' : 'Vinyl Record NFC Tag • Pure NFC (Tap to Play)';
+          sampleRefBadge.classList.toggle('is-live', hasNfcLink);
         }
         if (visualizerInlayBadge) {
           visualizerInlayBadge.style.display = 'flex';
@@ -5279,7 +5422,7 @@
         if (metalPreviewWrap) metalPreviewWrap.style.display = 'none';
         if (vinylWrap) vinylWrap.style.display = 'none';
       } else { // spt001
-        const validPlaFinishes = ['Silk Gold PLA', 'Stealth Black PLA', 'Silk Silver PLA', 'Emerald PLA'];
+        const validPlaFinishes = ['Silk Gold PLA'];
         const currentPla = validPlaFinishes.includes(state.finish) ? state.finish : 'Silk Gold PLA';
         state.finish = currentPla;
         if (plaInlayGroup) plaInlayGroup.style.display = 'block';
@@ -5695,15 +5838,16 @@
     // Finish selection
     finishBtns.forEach(btn => {
       btn.addEventListener('click', () => {
+        if (btn.classList.contains('finish-upcoming')) {
+          showToast(`⚠️ ${btn.dataset.finish} is an upcoming filament tone and not available for order. Please select Silk Gold PLA.`);
+          return;
+        }
         const parent = btn.parentElement;
         parent.querySelectorAll('.finish-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.finish = btn.dataset.finish || btn.dataset.rocky;
         updateCodeFilterColor(state.finish);
         updateMobileStickyBar();
-        if (btn.classList.contains('finish-upcoming')) {
-          showToast(`ℹ️ ${btn.dataset.finish} is an upcoming filament tone (dropping in next batch)`);
-        }
       });
     });
 
@@ -5757,10 +5901,6 @@
         textColor = '#f1f5f9';
         glowColor = 'rgba(255,255,255,0.5)';
         inlayLabel = 'Metallic Edition';
-      } else if (finish && (finish.includes('Black') || finish.includes('Stealth'))) {
-        textColor = '#475569';
-        glowColor = 'rgba(255,255,255,0.2)';
-        inlayLabel = (state.product === 'duo001') ? 'Duo Set • Stealth Black PLA' : (state.product === 'nfc001') ? 'Vinyl Record • Stealth Black PLA' : 'Stealth Black PLA';
       } else if (finish && (finish.includes('Silver') || finish.includes('Chrome') || finish.includes('Steel'))) {
         textColor = '#f1f5f9';
         glowColor = 'rgba(255,255,255,0.75)';
@@ -6368,21 +6508,49 @@
       });
     }
 
-    // Quantity
+    // Quantity (Max 3 per order)
+    const MAX_ORDER_QTY = 3;
+    function getCartTotalQty() {
+      return (window.TuneTagzCart && window.TuneTagzCart.getTotals().totalQty) || 0;
+    }
+    function updateQtyPickerUI() {
+      const cartQty = getCartTotalQty();
+      const atMax = (state.quantity >= MAX_ORDER_QTY) || (cartQty + state.quantity >= MAX_ORDER_QTY);
+      if (qtyPlus) {
+        qtyPlus.style.opacity = atMax ? '0.4' : '1';
+        qtyPlus.style.cursor = atMax ? 'not-allowed' : 'pointer';
+        qtyPlus.title = atMax ? 'Maximum 3 keychains allowed per order' : 'Increase quantity';
+      }
+      if (qtyMinus) {
+        qtyMinus.style.opacity = state.quantity <= 1 ? '0.4' : '1';
+        qtyMinus.style.cursor = state.quantity <= 1 ? 'not-allowed' : 'pointer';
+      }
+    }
     qtyMinus.addEventListener('click', () => {
       if (state.quantity > 1) {
         state.quantity--;
         qtyVal.textContent = state.quantity;
+        updateQtyPickerUI();
         updateTotals();
       }
     });
     qtyPlus.addEventListener('click', () => {
-      if (state.quantity < 20) {
-        state.quantity++;
-        qtyVal.textContent = state.quantity;
-        updateTotals();
+      const cartQty = getCartTotalQty();
+      if (state.quantity >= MAX_ORDER_QTY) {
+        showToast('⚠️ Maximum 3 keychains allowed per order.');
+        return;
       }
+      if (cartQty + state.quantity + 1 > MAX_ORDER_QTY) {
+        showToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order (${cartQty} already in cart).`);
+        return;
+      }
+      state.quantity++;
+      qtyVal.textContent = state.quantity;
+      updateQtyPickerUI();
+      updateTotals();
     });
+    window.addEventListener('tunetagz:cart-updated', updateQtyPickerUI);
+    updateQtyPickerUI();
 
 
 
@@ -6475,8 +6643,15 @@
 
         const item = getCurrentConfigItem();
         if (window.TuneTagzCart) {
-          window.TuneTagzCart.addItem(item);
+          const existingTotalQty = window.TuneTagzCart.getTotals().totalQty;
+          if (existingTotalQty + item.quantity > MAX_ORDER_QTY) {
+            showToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order (${existingTotalQty} currently in cart).`);
+            return;
+          }
+          const added = window.TuneTagzCart.addItem(item);
+          if (!added) return;
           updateCheckoutSummary();
+          updateQtyPickerUI();
           showToast(`✨ Added ${item.name} to Cart!`);
 
           // Clear inputs ready for the next keychain
@@ -6517,6 +6692,7 @@
           state.engrave2 = '';
           state.quantity = 1;
           qtyVal.textContent = '1';
+          updateQtyPickerUI();
           previewEngrave.textContent = 'YOUR NAME HERE';
           if (charCountDisplay) charCountDisplay.textContent = '0/40';
           if (charCountDisplay2) charCountDisplay2.textContent = '0/40';
@@ -6694,6 +6870,7 @@
         }
 
         totalElem.textContent = `₹${grandTotal}`;
+        if (typeof updateRazorpayButtonTier === 'function') updateRazorpayButtonTier();
         if (typeof updateMobileStickyBar === 'function') updateMobileStickyBar();
         return grandTotal;
 
@@ -6796,6 +6973,7 @@
         }
 
         totalElem.textContent = `₹${total}`;
+        if (typeof updateRazorpayButtonTier === 'function') updateRazorpayButtonTier();
         if (typeof updateMobileStickyBar === 'function') updateMobileStickyBar();
         return total;
       }
@@ -6806,11 +6984,17 @@
 
     // Build Order Message Payload
     function generateOrderSummary() {
-      const name = document.getElementById('custName').value.trim();
-      const phone = document.getElementById('custPhone').value.trim();
-      const address = document.getElementById('custAddress').value.trim();
-      const city = document.getElementById('custCity').value.trim();
-      const pincode = document.getElementById('custPincode').value.trim();
+      const nameEl = document.getElementById('custName');
+      const phoneEl = document.getElementById('custPhone');
+      const addressEl = document.getElementById('custAddress');
+      const cityEl = document.getElementById('custCity');
+      const pincodeEl = document.getElementById('custPincode');
+
+      const name = nameEl ? nameEl.value.trim() : '';
+      const phone = phoneEl ? phoneEl.value.trim() : '';
+      const address = addressEl ? addressEl.value.trim() : '';
+      const city = cityEl ? cityEl.value.trim() : '';
+      const pincode = pincodeEl ? pincodeEl.value.trim() : '';
       
       const cart = (window.TuneTagzCart && window.TuneTagzCart.getCart()) || [];
       let items = cart;
@@ -6823,12 +7007,20 @@
         }
         items = [getCurrentConfigItem()];
       }
+
+      const totalOrderQty = items.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0);
+      if (totalOrderQty > MAX_ORDER_QTY) {
+        showToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order. Please adjust quantity in cart.`);
+        return null;
+      }
+
       const total = updateCheckoutSummary();
+      const formattedAddr = [address, city, pincode].filter(Boolean).join(', ');
 
       return {
         customerName: name,
         phone: phone,
-        address: `${address}, ${city} - ${pincode}`,
+        address: formattedAddr,
         streetAddress: address,
         city: city,
         pincode: pincode,
@@ -6842,9 +7034,9 @@
       let text = `*NEW TUNETAGZ CONSOLIDATED ORDER* 🎵%0A` +
         `----------------------------------------%0A` +
         (orderId ? `*Order ID:* ${encodeURIComponent(orderId)}%0A` : '') +
-        `*Customer:* ${encodeURIComponent(o.customerName)}%0A` +
-        `*Phone:* ${encodeURIComponent(o.phone)}%0A` +
-        `*Delivery Address:* ${encodeURIComponent(o.address)}%0A` +
+        (o.customerName ? `*Customer:* ${encodeURIComponent(o.customerName)}%0A` : '') +
+        (o.phone ? `*Phone:* ${encodeURIComponent(o.phone)}%0A` : '') +
+        (o.address ? `*Delivery Address:* ${encodeURIComponent(o.address)}%0A` : '') +
         `----------------------------------------%0A` +
         `*ORDER ITEMS (${o.items.length}):*%0A%0A`;
 
@@ -6854,6 +7046,8 @@
         text += `*${idx + 1}. ${encodeURIComponent(item.name)}* (x${item.quantity}) — ₹${itemPrice}%0A`;
         if (item.productKey === 'mtl001') {
           text += `   • *Status:* ⚡ Available Now (In Stock - Launch Offer)%0A`;
+        } else if (item.productKey === 'nfc001') {
+          text += `   • *Status:* ⚡ Available Now (In Stock - Pure NFC)%0A`;
         } else if (item.productKey === 'spt001') {
           text += `   • *Status:* 🏭 Opt-In Pooled Selling (Batch #1)%0A`;
         } else if (item.productKey === 'rky001') {
@@ -6907,9 +7101,9 @@
       let text = `TuneTagZ Consolidated Order Request 🎵\n` +
         `----------------------------------------\n` +
         (orderId ? `Order ID: ${orderId}\n` : '') +
-        `Customer: ${o.customerName}\n` +
-        `Phone: ${o.phone}\n` +
-        `Address: ${o.address}\n` +
+        (o.customerName ? `Customer: ${o.customerName}\n` : '') +
+        (o.phone ? `Phone: ${o.phone}\n` : '') +
+        (o.address ? `Address: ${o.address}\n` : '') +
         `----------------------------------------\n` +
         `Items (${o.items.length}):\n`;
 
@@ -6956,30 +7150,7 @@
     }
 
     function validateShipping() {
-      const name = document.getElementById('custName') ? document.getElementById('custName').value.trim() : '';
-      const phone = document.getElementById('custPhone') ? document.getElementById('custPhone').value.trim() : '';
-      const address = document.getElementById('custAddress') ? document.getElementById('custAddress').value.trim() : '';
-      const city = document.getElementById('custCity') ? document.getElementById('custCity').value.trim() : '';
-      const pincode = document.getElementById('custPincode') ? document.getElementById('custPincode').value.trim() : '';
-
-      if (!name) {
-        showToast('Please enter your name in the shipping form');
-        const el = document.getElementById('custName');
-        if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        return false;
-      }
-      if (!phone) {
-        showToast('Please enter your WhatsApp phone number');
-        const el = document.getElementById('custPhone');
-        if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        return false;
-      }
-      if (!address || !city || !pincode) {
-        showToast('Please enter complete delivery address and pincode');
-        const target = !address ? document.getElementById('custAddress') : (!city ? document.getElementById('custCity') : document.getElementById('custPincode'));
-        if (target) { target.focus(); target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        return false;
-      }
+      // Shipping details collection is temporarily disabled
       return true;
     }
 
@@ -6994,7 +7165,7 @@
     // ── GOOGLE SHEETS & INSTANT EMAIL SYNC WEBHOOK ──
     const GOOGLE_SHEET_WEBHOOK_URL = window.TUNETAGZ_GOOGLE_SHEET_URL || "https://script.google.com/macros/s/AKfycbxJP3sjMcebZMvm6homRv9GZahTwJkMnHSEjWqehyEjcjhpEvzgAUhXl5EHS3UE1Tg7/exec";
 
-    function formatOrderPayloadForSync(o, orderId, channel) {
+    function formatOrderPayloadForSync(o, orderId, channel, paymentStatusOverride) {
       const itemsList = [];
       let globalUnitIdx = 1;
 
@@ -7078,12 +7249,12 @@
         return details;
       }).join('\n\n');
 
-      const custName = document.getElementById('custName') ? document.getElementById('custName').value.trim() : o.customerName;
-      const custPhone = document.getElementById('custPhone') ? document.getElementById('custPhone').value.trim() : o.phone;
+      const custName = (document.getElementById('custName') ? document.getElementById('custName').value.trim() : o.customerName) || 'Online Checkout Customer';
+      const custPhone = (document.getElementById('custPhone') ? document.getElementById('custPhone').value.trim() : o.phone) || 'Not collected on site';
       const custAddress = document.getElementById('custAddress') ? document.getElementById('custAddress').value.trim() : '';
       const custCity = document.getElementById('custCity') ? document.getElementById('custCity').value.trim() : '';
       const custPincode = document.getElementById('custPincode') ? document.getElementById('custPincode').value.trim() : '';
-      const fullAddress = o.address || `${custAddress}, ${custCity} - ${custPincode}`;
+      const fullAddress = o.address || [custAddress, custCity, custPincode].filter(Boolean).join(', ') || 'Not collected on site';
 
       return {
         orderId: orderId,
@@ -7100,7 +7271,7 @@
         itemsSummary: itemsFormatted,
         channel: channel || 'Online Order',
         paymentMethod: channel || 'Online Checkout',
-        paymentStatus: channel === 'Direct Receipt Checkout' ? 'Receipt Logged (Direct Confirmation)' : 'Pending Verification (Chat Checkout)',
+        paymentStatus: paymentStatusOverride || (channel === 'Direct Receipt Checkout' ? 'Receipt Logged (Direct Confirmation)' : 'Pending Verification (Chat Checkout)'),
         createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
         timestampIso: new Date().toISOString(),
         items: itemsList
@@ -7125,8 +7296,13 @@
       }
     }
 
-    // 1. WhatsApp Order Handler
+    // 1. WhatsApp Order / Waitlist Handler
     document.getElementById('btnOrderWhatsapp').addEventListener('click', () => {
+      if (state.product !== 'mtl001') {
+        const waitMsg = encodeURIComponent(`Hi TuneTagZ! Please add me to the priority drop waitlist for: ${state.productName}.`);
+        window.open(`https://wa.me/919447776106?text=${waitMsg}`, '_blank');
+        return;
+      }
       const order = generateOrderSummary();
       if (!order) return;
       if (!validateShipping()) return;
@@ -7136,6 +7312,244 @@
       const waText = formatWhatsAppText(order, orderId);
       window.open(`https://wa.me/919447776106?text=${waText}`, '_blank');
     });
+
+    // 2. Razorpay Payment Button Tier Switching (1, 2, or 3 Keychains — Metal Tag Only)
+    function updateRazorpayButtonTier() {
+      const rzpBox = document.getElementById('razorpayPaymentBox');
+      const rzpDivider = document.getElementById('orderActionDivider');
+      const isMetal = (state.product === 'mtl001');
+      if (rzpBox) rzpBox.style.display = isMetal ? 'flex' : 'none';
+      if (rzpDivider) rzpDivider.style.display = isMetal ? 'flex' : 'none';
+
+      const cart = (window.TuneTagzCart && window.TuneTagzCart.getCart()) || [];
+      const totalQty = cart.length > 0
+        ? cart.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0)
+        : (parseInt(state.quantity, 10) || 1);
+      const tier = Math.min(3, Math.max(1, totalQty));
+
+      for (let i = 1; i <= 3; i++) {
+        const slot = document.getElementById(`rzpSlot${i}`);
+        if (slot) slot.style.display = (i === tier) ? 'flex' : 'none';
+      }
+      const tierLabel = document.getElementById('rzpQtyTierLabel');
+      if (tierLabel) {
+        tierLabel.textContent = `(${tier} ${tier === 1 ? 'Keychain' : 'Keychains'})`;
+      }
+    }
+
+    // 2b. Razorpay Payment Button Validation & Pending Order Snapshot (Capture Phase)
+    const PENDING_RZP_KEY = 'tunetagz_pending_rzp_order';
+    const CONFIRMED_IDS_KEY = 'tunetagz_confirmed_payment_ids';
+    const razorpayBtnWrap = document.getElementById('razorpayBtnWrap');
+
+    function savePendingRazorpayOrder(order, orderId) {
+      const payload = formatOrderPayloadForSync(order, orderId, 'Razorpay Payment Button', 'Awaiting Razorpay Payment');
+      const record = { orderId, payload, createdAtMs: Date.now() };
+      try {
+        localStorage.setItem(PENDING_RZP_KEY, JSON.stringify(record));
+      } catch (storageErr) {
+        // Fallback if large base64 images exceed localStorage quota
+        const leanPayload = JSON.parse(JSON.stringify(payload));
+        leanPayload.items = (leanPayload.items || []).map(it => {
+          const copy = Object.assign({}, it);
+          if (copy.uploadedCodeImg && copy.uploadedCodeImg.length > 50000) copy.uploadedCodeImg = '[Uploaded Image Saved at Checkout]';
+          if (copy.uploadedBackImg && copy.uploadedBackImg.length > 50000) copy.uploadedBackImg = '[Uploaded Back Photo Saved at Checkout]';
+          return copy;
+        });
+        try {
+          localStorage.setItem(PENDING_RZP_KEY, JSON.stringify({ orderId, payload: leanPayload, createdAtMs: Date.now() }));
+        } catch (e) {
+          console.warn('Could not persist pending Razorpay order:', e);
+        }
+      }
+    }
+
+    if (razorpayBtnWrap) {
+      razorpayBtnWrap.addEventListener('click', (e) => {
+        if (state.product !== 'mtl001') {
+          e.preventDefault();
+          e.stopPropagation();
+          showToast('⚠️ Online payment is currently only available for Spotify Metal Tag.');
+          return;
+        }
+        const order = generateOrderSummary();
+        if (!order) {
+          e.preventDefault();
+          e.stopPropagation();
+          showToast('⚠️ Please complete your keychain customization details before paying.');
+          return;
+        }
+        if (!validateShipping()) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        const orderId = 'TZ-' + Math.floor(10000 + Math.random() * 90000);
+        savePendingRazorpayOrder(order, orderId);
+      }, true);
+    }
+
+    updateRazorpayButtonTier();
+
+    // 3. Razorpay Post-Payment Redirect Confirmation & Receipt Modal
+    function showOrderConfirmationModal(info) {
+      const modal = document.getElementById('orderSuccessModal');
+      if (!modal) return;
+      document.getElementById('rcptOrderId').textContent = info.orderId || 'Confirmed';
+      document.getElementById('rcptPaymentId').textContent = info.paymentId || 'Verified';
+
+      const custRow = document.getElementById('rcptCustomerRow');
+      const addrRow = document.getElementById('rcptAddressRow');
+      const hasCust = Boolean(info.customerName && info.customerName !== 'Online Checkout Customer' && info.customerName !== 'TuneTagZ Customer');
+      const hasAddr = Boolean(info.address && info.address !== 'Not collected on site');
+      if (custRow) custRow.style.display = hasCust ? 'flex' : 'none';
+      if (addrRow) addrRow.style.display = hasAddr ? 'flex' : 'none';
+      document.getElementById('rcptCustomer').textContent = info.customerName || 'Verified Customer';
+      document.getElementById('rcptAddress').textContent = info.address || 'Not collected on site';
+
+      document.getElementById('rcptItems').textContent = info.itemsText || 'Custom Spotify Keychain';
+      document.getElementById('rcptAmount').textContent = info.totalAmount ? `₹${info.totalAmount}` : 'Paid via Razorpay';
+      modal.classList.add('open');
+    }
+
+    const btnPrintReceipt = document.getElementById('btnPrintReceipt');
+    if (btnPrintReceipt) {
+      btnPrintReceipt.addEventListener('click', () => window.print());
+    }
+    const btnCloseSuccessModal = document.getElementById('btnCloseSuccessModal');
+    if (btnCloseSuccessModal) {
+      btnCloseSuccessModal.addEventListener('click', () => {
+        const modal = document.getElementById('orderSuccessModal');
+        if (modal) modal.classList.remove('open');
+      });
+    }
+
+    async function handleRazorpayRedirectReturn() {
+      const paymentId = urlParams.get('razorpay_payment_id') || urlParams.get('payment_id');
+      const rzpOrderId = urlParams.get('razorpay_order_id') || '';
+      const rzpSignature = urlParams.get('razorpay_signature') || '';
+      if (!paymentId) return;
+
+      let confirmedList = [];
+      try {
+        confirmedList = JSON.parse(localStorage.getItem(CONFIRMED_IDS_KEY) || '[]');
+      } catch (e) { confirmedList = []; }
+
+      const alreadyConfirmed = confirmedList.includes(paymentId);
+
+      let pendingRecord = null;
+      try {
+        const raw = localStorage.getItem(PENDING_RZP_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Only accept pending orders created within the last 24 hours
+          if (parsed && parsed.createdAtMs && (Date.now() - parsed.createdAtMs < 86400000)) {
+            pendingRecord = parsed;
+          }
+        }
+      } catch (e) { pendingRecord = null; }
+
+      if (!alreadyConfirmed) {
+        if (pendingRecord && pendingRecord.payload) {
+          const confirmedPayload = Object.assign({}, pendingRecord.payload, {
+            channel: 'Razorpay Online Payment',
+            paymentMethod: 'Razorpay Online Payment',
+            paymentStatus: `PAID (Razorpay: ${paymentId})`,
+            razorpayPaymentId: paymentId,
+            razorpayOrderId: rzpOrderId,
+            razorpaySignature: rzpSignature
+          });
+
+          await syncOrderToGoogleSheet(confirmedPayload);
+
+          confirmedList.push(paymentId);
+          if (confirmedList.length > 20) confirmedList = confirmedList.slice(-20);
+          try {
+            localStorage.setItem(CONFIRMED_IDS_KEY, JSON.stringify(confirmedList));
+            localStorage.setItem('tunetagz_last_receipt', JSON.stringify({
+              orderId: confirmedPayload.orderId,
+              paymentId: paymentId,
+              customerName: confirmedPayload.customerName,
+              address: confirmedPayload.fullAddress || confirmedPayload.address,
+              itemsText: confirmedPayload.itemsSummary || `${confirmedPayload.itemsCount || 1} Keychain Item(s)`,
+              totalAmount: confirmedPayload.totalAmount
+            }));
+            localStorage.removeItem(PENDING_RZP_KEY);
+          } catch (e) {}
+
+          if (window.TuneTagzCart && typeof window.TuneTagzCart.clearCart === 'function') {
+            window.TuneTagzCart.clearCart();
+          }
+
+          showOrderConfirmationModal({
+            orderId: confirmedPayload.orderId,
+            paymentId: paymentId,
+            customerName: confirmedPayload.customerName,
+            address: confirmedPayload.fullAddress || confirmedPayload.address,
+            itemsText: confirmedPayload.itemsSummary,
+            totalAmount: confirmedPayload.totalAmount
+          });
+        } else {
+          // Payment ID arrived without local pending cart (e.g., separate tab/cleared storage)
+          const fallbackOrderId = 'TZ-RZP-' + paymentId.slice(-6).toUpperCase();
+          await syncOrderToGoogleSheet({
+            orderId: fallbackOrderId,
+            customerName: 'Razorpay Verified Customer',
+            phone: 'See Razorpay Dashboard',
+            fullAddress: 'See Razorpay Dashboard / Shipping Form',
+            totalAmount: 0,
+            channel: 'Razorpay Online Payment',
+            paymentMethod: 'Razorpay Online Payment',
+            paymentStatus: `PAID (Razorpay: ${paymentId})`,
+            razorpayPaymentId: paymentId,
+            razorpayOrderId: rzpOrderId,
+            createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+            items: [{
+              itemNumber: 1,
+              totalUnits: 1,
+              unitLabel: '1 of 1',
+              productName: 'Razorpay Direct Checkout Order',
+              finish: 'See Dashboard',
+              quantity: 1,
+              unitBasePrice: 0,
+              unitTotalPrice: 0
+            }]
+          });
+
+          confirmedList.push(paymentId);
+          try { localStorage.setItem(CONFIRMED_IDS_KEY, JSON.stringify(confirmedList.slice(-20))); } catch (e) {}
+
+          showOrderConfirmationModal({
+            orderId: fallbackOrderId,
+            paymentId: paymentId,
+            customerName: 'Verified Customer',
+            address: 'Captured via Razorpay Checkout',
+            itemsText: 'TuneTagZ Custom Keychain Order',
+            totalAmount: null
+          });
+        }
+      } else {
+        // Already confirmed on earlier load: show cached receipt safely without duplicate Google Sheet row
+        let lastReceipt = null;
+        try { lastReceipt = JSON.parse(localStorage.getItem('tunetagz_last_receipt') || 'null'); } catch (e) {}
+        showOrderConfirmationModal(lastReceipt && lastReceipt.paymentId === paymentId ? lastReceipt : {
+          orderId: 'Confirmed',
+          paymentId: paymentId,
+          customerName: 'Verified Customer',
+          address: 'Submitted Delivery Address',
+          itemsText: 'TuneTagZ Order (Already Recorded)',
+          totalAmount: null
+        });
+      }
+
+      // Clean payment query params from URL bar for privacy
+      try {
+        const cleanUrl = window.location.pathname + (urlParams.get('product') ? `?product=${encodeURIComponent(urlParams.get('product'))}` : '');
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e) {}
+    }
+
+    handleRazorpayRedirectReturn();
 
 
     // Initial query parameters for direct preview links
@@ -7174,9 +7588,6 @@
         } else if (state.finish && state.finish.includes('Silver')) {
           toneName = 'Silver PLA';
           dotColor = '#f1f5f9';
-        } else if (state.finish && (state.finish.includes('Black') || state.finish.includes('Stealth'))) {
-          toneName = 'Black PLA';
-          dotColor = '#475569';
         } else {
           toneName = 'Gold PLA';
           dotColor = '#e5b84c';
@@ -7212,22 +7623,11 @@
 
     if (mobileStickyBtnOrder) {
       mobileStickyBtnOrder.addEventListener('click', () => {
-        // Check if shipping form is already filled out
-        const custName = document.getElementById('custName');
-        const custPhone = document.getElementById('custPhone');
-        const custAddress = document.getElementById('custAddress');
-        if (custName && custPhone && custAddress && custName.value.trim() && custPhone.value.trim() && custAddress.value.trim()) {
-          const btnWa = document.getElementById('btnOrderWhatsapp');
-          if (btnWa) btnWa.click();
-        } else {
-          // Smoothly scroll to the shipping form and focus on name
-          const shippingForm = document.getElementById('shippingForm');
-          if (shippingForm) {
-            shippingForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            setTimeout(() => {
-              if (custName && !custName.value.trim()) custName.focus();
-            }, 450);
-          }
+        const order = generateOrderSummary();
+        if (!order) return;
+        const actionsBox = document.querySelector('.order-actions');
+        if (actionsBox) {
+          actionsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       });
     }
