@@ -256,13 +256,15 @@
       box-shadow: 0 0 20px rgba(34, 197, 94, 0.18);
     }
     .prod-option.opt-coming-soon {
-      opacity: 0.72;
+      opacity: 0.55;
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: not-allowed;
     }
     .prod-option.opt-coming-soon:hover {
-      opacity: 0.92;
-      border-color: rgba(148, 163, 184, 0.35);
+      opacity: 0.62;
+      border-color: rgba(148, 163, 184, 0.25);
+      transform: none;
     }
     .prod-option.opt-out-of-stock {
       opacity: 0.62;
@@ -1581,7 +1583,7 @@
     }
     .back-options-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
     @media (max-width: 680px) {
@@ -1610,6 +1612,31 @@
       border-color: var(--gold);
       background: rgba(245, 208, 97, 0.1);
       box-shadow: 0 0 12px rgba(245, 208, 97, 0.15);
+    }
+    .back-option-card.back-opt-locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-style: dashed;
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+    .back-option-card.back-opt-locked:hover {
+      transform: none;
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(2, 9, 6, 0.6);
+    }
+    .back-lock-notice {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: #fbbf24;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.4;
     }
     .back-option-radio {
       width: 16px;
@@ -3211,28 +3238,28 @@
               <div class="opt-sub">Ships in 24–48h</div>
             </div>
 
-            <div class="prod-option opt-coming-soon" data-product="spt001" data-price="249" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
+            <div class="prod-option opt-coming-soon" data-product="spt001" data-price="249" data-status="coming_soon" role="radio" aria-checked="false" aria-disabled="true" tabindex="-1">
               <span class="opt-status-pill pill-coming"><span class="pill-dot"></span>Coming Soon</span>
               <div class="opt-name">Spotify Code Tag</div>
               <div class="opt-price">₹249</div>
               <div class="opt-sub">Next Batch Drop</div>
             </div>
 
-            <div class="prod-option opt-coming-soon" data-product="nfc001" data-price="199" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
+            <div class="prod-option opt-coming-soon" data-product="nfc001" data-price="199" data-status="coming_soon" role="radio" aria-checked="false" aria-disabled="true" tabindex="-1">
               <span class="opt-status-pill pill-coming"><span class="pill-dot"></span>Coming Soon</span>
               <div class="opt-name">Vinyl Record NFC Tag</div>
               <div class="opt-price">₹199</div>
               <div class="opt-sub">Next Batch Drop</div>
             </div>
 
-            <div class="prod-option opt-coming-soon" data-product="duo001" data-price="349" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
+            <div class="prod-option opt-coming-soon" data-product="duo001" data-price="349" data-status="coming_soon" role="radio" aria-checked="false" aria-disabled="true" tabindex="-1">
               <span class="opt-status-pill pill-coming"><span class="pill-dot"></span>Coming Soon</span>
               <div class="opt-name">Spotify Duo Set</div>
               <div class="opt-price">₹349</div>
               <div class="opt-sub">Next Couple Drop</div>
             </div>
 
-            <div class="prod-option opt-coming-soon" data-product="rky001" data-price="300" data-status="coming_soon" role="radio" aria-checked="false" tabindex="0">
+            <div class="prod-option opt-coming-soon" data-product="rky001" data-price="300" data-status="coming_soon" role="radio" aria-checked="false" aria-disabled="true" tabindex="-1">
               <span class="opt-status-pill pill-coming"><span class="pill-dot"></span>Coming Soon</span>
               <div class="opt-name">Rocky Keychain</div>
               <div class="opt-price">₹300</div>
@@ -3701,7 +3728,7 @@
               <div class="field-error-msg" id="engravingError" style="display:none;"></div>
             </div>
 
-            <!-- BACK SIDE CUSTOMIZATION OPTION BOX (EXCLUSIVE ONLY TO METAL KEYCHAIN mtl001: None: Free | Text: ₹50 | Image: ₹99) -->
+            <!-- BACK SIDE CUSTOMIZATION OPTION BOX (EXCLUSIVE ONLY TO METAL KEYCHAIN mtl001: None: Free | Text: ₹50) -->
             <div class="back-customization-box" id="backCustomizationBox" style="display: none;">
               <div class="back-custom-header">
                 <span style="font-family:'Space Grotesk', sans-serif; font-size:0.92rem; font-weight:700; color:var(--cream); text-transform:uppercase; letter-spacing:0.04em;">
@@ -3709,7 +3736,7 @@
                 </span>
               </div>
 
-              <!-- 3 Interactive Option Cards -->
+              <!-- 2 Interactive Option Cards -->
               <div class="back-options-grid" role="radiogroup" aria-label="Select Back Engraving Option">
                 
                 <!-- OPTION 1: NONE (FREE) -->
@@ -3736,18 +3763,10 @@
                   </div>
                 </div>
 
-                <!-- OPTION 3: IMAGE / PHOTO (+₹99) -->
-                <div class="back-option-card" data-back-opt="image" id="backOptImage" role="radio" aria-checked="false" tabindex="0">
-                  <div class="back-option-radio"><div class="back-radio-dot"></div></div>
-                  <div class="back-option-info">
-                    <div class="back-option-title-row">
-                      <span class="back-option-name">🖼️ Upload Image</span>
-                      <span class="back-option-price">+₹99</span>
-                    </div>
-                    <p class="back-option-desc">Monochrome laser engraving of your photo or portrait framed perfectly within the black plate (+₹99).</p>
-                  </div>
-                </div>
+              </div>
 
+              <div class="back-lock-notice" id="backLockNotice">
+                <span id="backLockNoticeText">🔒 Locked to match items already in your cart.</span>
               </div>
 
               <!-- CONDITIONAL PANEL 1: WRITING / TEXT INPUT (Visible when "text" is selected - Any language & format supported) -->
@@ -3765,44 +3784,6 @@
                 </div>
                 <input type="text" id="metalEngravingText" class="form-input" maxlength="40" placeholder="" value="" />
                 <div class="field-error-msg" id="metalEngravingError" style="display:none;"></div>
-              </div>
-
-              <!-- CONDITIONAL PANEL 2: IMAGE UPLOAD (Visible when "image" is selected) -->
-              <div id="backImagePanel" style="display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(241,234,218,0.14);">
-                <div class="form-label" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                  <label for="backImageUploadInput" style="margin-bottom:0; cursor:pointer; font-weight:700;">
-                    Upload Back Photo / Image <small style="color:var(--gold); font-weight:600;">(+₹99)</small>
-                  </label>
-                  <span style="font-family:'DM Mono', monospace; font-size:0.68rem; color:var(--muted);">JPG, PNG, WEBP</span>
-                </div>
-
-                <!-- Upload Drop Zone / Button -->
-                <label class="back-image-dropzone" for="backImageUploadInput" id="backImageDropzone">
-                  <input type="file" id="backImageUploadInput" accept="image/*" style="display:none;" />
-                  <div class="dropzone-content" id="dropzoneEmpty">
-                    <span style="font-size:1.8rem; line-height:1; display:block; margin-bottom:4px;">🖼️</span>
-                    <span style="font-family:'Space Grotesk', sans-serif; font-size:0.86rem; font-weight:700; color:var(--cream);">
-                      Click to Upload Photo or Artwork
-                    </span>
-                    <p style="font-size:0.72rem; color:var(--muted); margin:4px 0 0;">
-                      Couple photo, portrait, logo, or custom artwork etched as monochrome laser engraving (+₹99)
-                    </p>
-                  </div>
-
-                  <!-- Uploaded State View -->
-                  <div class="dropzone-uploaded" id="dropzoneUploaded" style="display:none;">
-                    <img id="backUploadedThumb" src="" alt="Uploaded back image" class="uploaded-thumb-preview" />
-                    <div style="flex:1; overflow:hidden;">
-                      <div style="font-family:'Space Grotesk', sans-serif; font-size:0.85rem; font-weight:700; color:var(--cream); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="backUploadedFileName">image.png</div>
-                      <span style="font-family:'DM Mono', monospace; font-size:0.7rem; color:#22c55e;">✓ Laser engraving cropped & ready (+₹99)</span>
-                    </div>
-                    <div style="display:flex; gap:6px; align-items:center;">
-                      <button type="button" class="btn-recrop-back-img" id="btnRecropBackImg" title="Adjust Crop & Framing" style="background:rgba(245,208,97,0.15); border:1px solid rgba(245,208,97,0.4); color:var(--gold); font-family:'DM Mono', monospace; font-size:0.72rem; font-weight:700; padding:4px 8px; border-radius:4px; cursor:pointer;">✂️ Crop</button>
-                      <button type="button" class="btn-remove-back-img" id="btnRemoveBackImg" title="Remove uploaded image">✕ Remove</button>
-                    </div>
-                  </div>
-                </label>
-                <div class="field-error-msg" id="backImageError" style="display:none;"></div>
               </div>
 
             </div>
@@ -3913,7 +3894,7 @@
               </div>
             </div>
 
-            <div class="addons-grid">
+            <div class="addons-grid" id="addonsGrid" style="display:none;">
               <div class="addon-box" id="nfcAddon">
                 <div class="addon-info">
                   <input type="checkbox" id="nfcCheck" style="accent-color: var(--crimson-bright); width: 18px; height: 18px; cursor: pointer;" />
@@ -3923,17 +3904,6 @@
                   </div>
                 </div>
                 <div class="addon-price">+₹80</div>
-              </div>
-
-              <div class="addon-box" id="giftBoxAddon">
-                <div class="addon-info">
-                  <input type="checkbox" id="giftBoxCheck" style="accent-color: var(--crimson-bright); width: 18px; height: 18px; cursor: pointer;" />
-                  <div>
-                    <div class="addon-title">Luxury Gift Packaging</div>
-                    <div class="addon-sub">Custom matte box + ribbon</div>
-                  </div>
-                </div>
-                <div class="addon-price">+₹99</div>
               </div>
             </div>
           </div>
@@ -3991,10 +3961,6 @@
                 <span>Smart NFC Embedded Feature</span>
                 <span id="summaryNfcPrice">₹80</span>
               </div>
-              <div class="summary-row" id="giftBoxSummaryRow" style="display: none;">
-                <span>Luxury Gift Box Packaging</span>
-                <span id="summaryGiftBoxPrice">₹99</span>
-              </div>
               <div class="summary-row" id="backEngraveSummaryRow" style="display: none;">
                 <span id="summaryBackEngraveLabel">Metal Back Customization</span>
                 <span id="summaryBackEngravePrice">+₹50</span>
@@ -4013,17 +3979,26 @@
 
             <!-- Order Action Buttons -->
             <div class="order-actions">
-              <!-- Razorpay Secure Online Payment (Metal Keychain Only: 1, 2, or 3 Keychains) -->
+              <!-- Razorpay Secure Online Payment (Metal Keychain Only: 1/2/3 Keychains × No Text / Text) -->
               <div class="razorpay-payment-box" id="razorpayPaymentBox">
                 <div class="rzp-btn-wrap" id="razorpayBtnWrap">
-                  <div class="rzp-btn-slot" id="rzpSlot1" data-qty="1">
+                  <div class="rzp-btn-slot" id="rzpSlotNone1" data-back="none" data-qty="1">
                     <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6rupM9Ml50q3e" async> </script> </form>
                   </div>
-                  <div class="rzp-btn-slot" id="rzpSlot2" data-qty="2" style="display:none;">
+                  <div class="rzp-btn-slot" id="rzpSlotNone2" data-back="none" data-qty="2" style="display:none;">
                     <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6rUXnx366cum7" async> </script> </form>
                   </div>
-                  <div class="rzp-btn-slot" id="rzpSlot3" data-qty="3" style="display:none;">
+                  <div class="rzp-btn-slot" id="rzpSlotNone3" data-back="none" data-qty="3" style="display:none;">
                     <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6s2ByAZ1P38lZ" async> </script> </form>
+                  </div>
+                  <div class="rzp-btn-slot" id="rzpSlotText1" data-back="text" data-qty="1" style="display:none;">
+                    <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U7Tfa1LcboCIwy" async> </script> </form>
+                  </div>
+                  <div class="rzp-btn-slot" id="rzpSlotText2" data-back="text" data-qty="2" style="display:none;">
+                    <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U82ZJf3dpYkhFE" async> </script> </form>
+                  </div>
+                  <div class="rzp-btn-slot" id="rzpSlotText3" data-back="text" data-qty="3" style="display:none;">
+                    <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U82b9eDjc1inp5" async> </script> </form>
                   </div>
                 </div>
               </div>
@@ -4504,17 +4479,18 @@
     // Parse URL parameters
     const urlParams = new URLSearchParams(window.location.search);
     const initialProduct = urlParams.get('product');
-    if (initialProduct === 'rky001') {
-      selectProduct('rky001', 300, 'Rocky Keychain');
-    } else if (initialProduct === 'spt001') {
-      selectProduct('spt001', 249, 'Spotify Code Tag');
-    } else if (initialProduct === 'nfc001') {
-      selectProduct('nfc001', 199, 'Vinyl Record NFC Tag');
-    } else if (initialProduct === 'duo001') {
-      selectProduct('duo001', 349, 'Spotify Duo Set');
-    } else {
-      // Default to Spotify Metal Tag (The ONLY model currently in stock & available)
-      selectProduct('mtl001', 169, 'Spotify Metal Tag');
+    // Only Spotify Metal Tag (mtl001) is currently selectable and available for order
+    selectProduct('mtl001', 169, 'Spotify Metal Tag');
+    if (initialProduct && initialProduct !== 'mtl001') {
+      const soonNames = {
+        'rky001': 'Rocky Keychain',
+        'spt001': 'Spotify Code Tag',
+        'nfc001': 'Vinyl Record NFC Tag',
+        'duo001': 'Spotify Duo Set'
+      };
+      if (soonNames[initialProduct]) {
+        setTimeout(() => showToast(`ℹ️ ${soonNames[initialProduct]} is Coming Soon. Only Spotify Metal Tag is available now.`), 400);
+      }
     }
 
     // Validation Helpers
@@ -4638,8 +4614,61 @@
       btnDuoPreviewTag2.addEventListener('click', () => switchDuoPreviewTag(2));
     }
 
-    // Back Customization Handler (None: Free | Text: ₹50 | Image: ₹99)
-    function selectBackCustomization(mode) {
+    // Back Customization Handler & Order Lock (None: Free | Text: ₹50 — No Mixing Allowed)
+    function getCartLockedBackMode() {
+      const cart = (window.TuneTagzCart && window.TuneTagzCart.getCart()) || [];
+      if (cart.length === 0) return null;
+      return (cart[0].backCustomization === 'text') ? 'text' : 'none';
+    }
+
+    function syncBackOptionLockUI() {
+      const lockedMode = getCartLockedBackMode();
+      const noticeEl = document.getElementById('backLockNotice');
+      const noticeText = document.getElementById('backLockNoticeText');
+      const optNone = document.getElementById('backOptNone');
+      const optText = document.getElementById('backOptText');
+
+      if (lockedMode) {
+        if (state.backCustomization !== lockedMode) {
+          state.backCustomization = lockedMode;
+          selectBackCustomization(lockedMode, true);
+        }
+        if (optNone) {
+          optNone.classList.toggle('back-opt-locked', lockedMode !== 'none');
+          optNone.setAttribute('aria-disabled', String(lockedMode !== 'none'));
+        }
+        if (optText) {
+          optText.classList.toggle('back-opt-locked', lockedMode !== 'text');
+          optText.setAttribute('aria-disabled', String(lockedMode !== 'text'));
+        }
+        if (noticeEl) noticeEl.style.display = 'flex';
+        if (noticeText) {
+          noticeText.textContent = lockedMode === 'text'
+            ? '🔒 Locked to "Writing / Text" to match your cart (all keychains in an order must have back text).'
+            : '🔒 Locked to "None (Plain Back)" to match your cart (all keychains in an order must have no back text).';
+        }
+      } else {
+        if (optNone) {
+          optNone.classList.remove('back-opt-locked');
+          optNone.setAttribute('aria-disabled', 'false');
+        }
+        if (optText) {
+          optText.classList.remove('back-opt-locked');
+          optText.setAttribute('aria-disabled', 'false');
+        }
+        if (noticeEl) noticeEl.style.display = 'none';
+      }
+    }
+
+    function selectBackCustomization(mode, skipLockCheck = false) {
+      if (mode !== 'text') mode = 'none';
+      if (!skipLockCheck) {
+        const lockedMode = getCartLockedBackMode();
+        if (lockedMode && mode !== lockedMode) {
+          showToast('⚠️ You cannot mix keychains with and without back text in a single order. Clear cart to switch.');
+          return;
+        }
+      }
       state.backCustomization = mode;
       backOptionCards.forEach(card => {
         const match = card.dataset.backOpt === mode;
@@ -5114,8 +5143,13 @@
       return valid;
     }
 
-    // Product Selection (Allows changing keychain model at any time while preserving entered details)
+    // Product Selection (Only Spotify Metal Tag mtl001 is selectable right now)
     function selectProduct(key, price, name) {
+      if (key !== 'mtl001') {
+        key = 'mtl001';
+        price = 169;
+        name = 'Spotify Metal Tag';
+      }
       state.product = key;
       state.basePrice = price;
       state.productName = name;
@@ -5464,7 +5498,14 @@
     }
 
     prodOptions.forEach(opt => {
-      opt.addEventListener('click', () => {
+      opt.addEventListener('click', (e) => {
+        if (opt.dataset.product !== 'mtl001' || opt.dataset.status === 'coming_soon') {
+          e.preventDefault();
+          e.stopPropagation();
+          const modelName = opt.querySelector('.opt-name') ? opt.querySelector('.opt-name').textContent.trim() : 'This keychain';
+          showToast(`ℹ️ ${modelName} is Coming Soon. Only Spotify Metal Tag is available now.`);
+          return;
+        }
         selectProduct(opt.dataset.product, parseInt(opt.dataset.price), opt.querySelector('.opt-name').textContent);
       });
     });
@@ -6614,10 +6655,10 @@
         spotifyUrl: state.product !== 'rky001' ? (spotifyVal || (state.uploadedCodeImg ? 'Custom Code Uploaded' : '')) : '',
         uploadedCodeImg: state.uploadedCodeImg || null,
         uploadedCodeName: state.uploadedCodeName || '',
-        backCustomization: isMetal ? (state.backCustomization || 'none') : 'none',
-        backPrice: isMetal ? (state.backCustomization === 'image' ? 99 : (state.backCustomization === 'text' ? 50 : 0)) : 0,
-        uploadedBackImg: isMetal ? (state.uploadedBackImg || null) : null,
-        uploadedBackImgName: isMetal ? (state.uploadedBackImgName || '') : '',
+        backCustomization: isMetal ? (state.backCustomization === 'text' ? 'text' : 'none') : 'none',
+        backPrice: isMetal ? (state.backCustomization === 'text' ? 50 : 0) : 0,
+        uploadedBackImg: null,
+        uploadedBackImgName: '',
         engrave: (state.product !== 'rky001' && state.product !== 'nfc001') ? (isMetal ? (state.backCustomization === 'text' ? metalEngraveVal : '') : engraveVal) : '',
         textSize: `${state.textSize}px`,
         // Tag 2 (if duo):
@@ -6628,7 +6669,7 @@
         textSize2: isSeparate ? `${state.textSize2 || 18}px` : '',
         finish: state.finish,
         hasNfc: state.hasNfc,
-        hasGiftBox: state.hasGiftBox
+        hasGiftBox: false
       };
     }
 
@@ -6636,6 +6677,10 @@
     const btnAddToCart = document.getElementById('btnAddToCartCurrent');
     if (btnAddToCart) {
       btnAddToCart.addEventListener('click', () => {
+        if (state.product !== 'mtl001') {
+          showToast('ℹ️ Only Spotify Metal Tag is currently available for order.');
+          return;
+        }
         if (!validateKeychainDetails()) {
           showToast('⚠️ Please fill in all customization details before adding to cart.');
           return;
@@ -6643,6 +6688,12 @@
 
         const item = getCurrentConfigItem();
         if (window.TuneTagzCart) {
+          const lockedMode = getCartLockedBackMode();
+          const newItemMode = (item.backCustomization === 'text') ? 'text' : 'none';
+          if (lockedMode && newItemMode !== lockedMode) {
+            showToast('⚠️ Cannot mix keychains with and without back text in a single order.');
+            return;
+          }
           const existingTotalQty = window.TuneTagzCart.getTotals().totalQty;
           if (existingTotalQty + item.quantity > MAX_ORDER_QTY) {
             showToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order (${existingTotalQty} currently in cart).`);
@@ -6652,6 +6703,7 @@
           if (!added) return;
           updateCheckoutSummary();
           updateQtyPickerUI();
+          syncBackOptionLockUI();
           showToast(`✨ Added ${item.name} to Cart!`);
 
           // Clear inputs ready for the next keychain
@@ -6685,7 +6737,8 @@
           }
           if (metalBackImageOverlay) metalBackImageOverlay.style.display = 'none';
           if (standardBackImageOverlay) standardBackImageOverlay.style.display = 'none';
-          selectBackCustomization('none');
+          selectBackCustomization(getCartLockedBackMode() || 'none', true);
+          syncBackOptionLockUI();
           state.song2 = '';
           state.artist2 = '';
           state.spotifyUrl2 = '';
@@ -6848,11 +6901,13 @@
           if (nfcSummaryRow) nfcSummaryRow.style.display = 'none';
         }
 
-        if (totalGiftBox > 0) {
-          giftBoxRow.style.display = 'flex';
-          if (giftBoxPriceElem) giftBoxPriceElem.textContent = `₹${totalGiftBox}`;
-        } else {
-          giftBoxRow.style.display = 'none';
+        if (giftBoxRow) {
+          if (totalGiftBox > 0) {
+            giftBoxRow.style.display = 'flex';
+            if (giftBoxPriceElem) giftBoxPriceElem.textContent = `₹${totalGiftBox}`;
+          } else {
+            giftBoxRow.style.display = 'none';
+          }
         }
 
         if (backEngraveSummaryRow) {
@@ -6965,11 +7020,13 @@
           if (nfcSummaryRow) nfcSummaryRow.style.display = 'none';
         }
 
-        if (state.hasGiftBox) {
-          giftBoxRow.style.display = 'flex';
-          if (giftBoxPriceElem) giftBoxPriceElem.textContent = `₹${addonSubtotal}`;
-        } else {
-          giftBoxRow.style.display = 'none';
+        if (giftBoxRow) {
+          if (state.hasGiftBox) {
+            giftBoxRow.style.display = 'flex';
+            if (giftBoxPriceElem) giftBoxPriceElem.textContent = `₹${addonSubtotal}`;
+          } else {
+            giftBoxRow.style.display = 'none';
+          }
         }
 
         totalElem.textContent = `₹${total}`;
@@ -6980,7 +7037,10 @@
     }
 
     // Listen to cart updates across tabs or drawer actions
-    window.addEventListener('tunetagz:cart-updated', updateCheckoutSummary);
+    window.addEventListener('tunetagz:cart-updated', () => {
+      updateCheckoutSummary();
+      if (typeof syncBackOptionLockUI === 'function') syncBackOptionLockUI();
+    });
 
     // Build Order Message Payload
     function generateOrderSummary() {
@@ -7011,6 +7071,12 @@
       const totalOrderQty = items.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0);
       if (totalOrderQty > MAX_ORDER_QTY) {
         showToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order. Please adjust quantity in cart.`);
+        return null;
+      }
+
+      const backModes = new Set(items.map(it => (it.backCustomization === 'text' ? 'text' : 'none')));
+      if (backModes.size > 1) {
+        showToast('⚠️ Cannot mix keychains with and without back text in a single order. Please keep all items consistent.');
         return null;
       }
 
@@ -7313,7 +7379,7 @@
       window.open(`https://wa.me/919447776106?text=${waText}`, '_blank');
     });
 
-    // 2. Razorpay Payment Button Tier Switching (1, 2, or 3 Keychains — Metal Tag Only)
+    // 2. Razorpay Payment Button Tier Switching (Metal Tag Only: 1/2/3 Keychains × No Text / Text on Back)
     function updateRazorpayButtonTier() {
       const rzpBox = document.getElementById('razorpayPaymentBox');
       const rzpDivider = document.getElementById('orderActionDivider');
@@ -7326,15 +7392,14 @@
         ? cart.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0)
         : (parseInt(state.quantity, 10) || 1);
       const tier = Math.min(3, Math.max(1, totalQty));
+      const backMode = cart.length > 0
+        ? (cart[0].backCustomization === 'text' ? 'text' : 'none')
+        : (state.backCustomization === 'text' ? 'text' : 'none');
+      const targetId = `rzpSlot${backMode === 'text' ? 'Text' : 'None'}${tier}`;
 
-      for (let i = 1; i <= 3; i++) {
-        const slot = document.getElementById(`rzpSlot${i}`);
-        if (slot) slot.style.display = (i === tier) ? 'flex' : 'none';
-      }
-      const tierLabel = document.getElementById('rzpQtyTierLabel');
-      if (tierLabel) {
-        tierLabel.textContent = `(${tier} ${tier === 1 ? 'Keychain' : 'Keychains'})`;
-      }
+      document.querySelectorAll('#razorpayBtnWrap .rzp-btn-slot').forEach(slot => {
+        slot.style.display = (slot.id === targetId) ? 'flex' : 'none';
+      });
     }
 
     // 2b. Razorpay Payment Button Validation & Pending Order Snapshot (Capture Phase)
@@ -7390,6 +7455,7 @@
     }
 
     updateRazorpayButtonTier();
+    syncBackOptionLockUI();
 
     // 3. Razorpay Post-Payment Redirect Confirmation & Receipt Modal
     function showOrderConfirmationModal(info) {

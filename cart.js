@@ -99,6 +99,14 @@
         showCartToast(`⚠️ Maximum ${MAX_ORDER_QTY} keychains allowed per order.`);
         return false;
       }
+      if (items.length > 0) {
+        const existingMode = items[0].backCustomization === 'text' ? 'text' : 'none';
+        const newMode = itemData.backCustomization === 'text' ? 'text' : 'none';
+        if (existingMode !== newMode) {
+          showCartToast('⚠️ Cannot mix plain back and back-text keychains in a single order.');
+          return false;
+        }
+      }
       // Match existing item if product key, duo separate mode, songs, engravings, text sizes, finish, back customization, code image, nfc and gift box are identical
       const existingIdx = items.findIndex(i =>
         i.productKey === itemData.productKey &&
