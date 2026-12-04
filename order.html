@@ -49,15 +49,17 @@
       padding: 0;
       -webkit-tap-highlight-color: transparent !important;
     }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; max-width: 100%; overflow-x: clip; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: 'Space Grotesk', sans-serif;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-tap-highlight-color: transparent !important;
     }
 
@@ -190,6 +192,13 @@
       grid-template-columns: 1.15fr 0.85fr;
       gap: 36px;
       align-items: start;
+      width: 100%;
+    }
+    .order-left,
+    .order-right {
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
     }
 
     /* ── CARD SURFACES ── */
@@ -199,6 +208,8 @@
       border-radius: 4px;
       padding: 28px;
       position: relative;
+      max-width: 100%;
+      min-width: 0;
     }
     .card-title {
       font-family: 'Anton', sans-serif;
@@ -1527,27 +1538,6 @@
       border-radius: 4px;
     }
 
-    .spotify-upload-badge-btn {
-      font-family: 'DM Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--gold);
-      background: rgba(245,208,97,0.12);
-      border: 1px dashed rgba(245,208,97,0.4);
-      padding: 2px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s ease;
-    }
-    .spotify-upload-badge-btn:hover {
-      background: rgba(245,208,97,0.22);
-      border-color: var(--gold);
-      transform: translateY(-1px);
-    }
-
     /* Back Customization Option Box (None: Free | Text: ₹50 | Image: ₹99) */
     .back-customization-box {
       margin-top: 20px;
@@ -2405,10 +2395,57 @@
     }
     .rzp-btn-wrap {
       width: 100%;
+      position: relative;
       display: flex;
       justify-content: center;
       align-items: center;
       min-height: 42px;
+    }
+    .rzp-btn-wrap.is-locked .rzp-btn-slot {
+      opacity: 0.35;
+      filter: grayscale(0.6);
+      pointer-events: none !important;
+      user-select: none;
+    }
+    .rzp-lock-shield {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      cursor: not-allowed;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+    .rzp-btn-wrap.is-locked .rzp-lock-shield {
+      display: block;
+    }
+    .payment-lock-hint {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--gold);
+      background: rgba(229, 184, 76, 0.08);
+      border: 1px dashed rgba(229, 184, 76, 0.32);
+      border-radius: 4px;
+      padding: 7px 10px;
+      width: 100%;
+      text-align: center;
+      line-height: 1.35;
+    }
+    .payment-lock-hint.is-visible {
+      display: flex;
+    }
+    .btn-order-wa.is-locked,
+    .mobile-sticky-btn-order.is-locked {
+      opacity: 0.4;
+      filter: grayscale(0.5);
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none !important;
     }
     .rzp-btn-wrap form {
       margin: 0;
@@ -2833,6 +2870,9 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
+    /* Hidden on desktop; shown as fixed bar inside <= 900px media query */
+    .mobile-sticky-checkout { display: none; }
+
     /* ── COMPREHENSIVE MOBILE VIEWPORT OPTIMIZATIONS ── */
     @media (max-width: 900px) {
       header { padding: 12px 18px; }
@@ -2994,18 +3034,21 @@
         opacity: 0;
       }
       .mobile-sticky-inner {
+        width: 100%;
         max-width: 540px;
         margin: 0 auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
       }
       .mobile-sticky-info {
         display: flex;
         flex-direction: column;
         gap: 2px;
+        flex: 1 1 auto;
         min-width: 0;
+        overflow: hidden;
       }
       .mobile-sticky-title {
         font-family: 'Space Grotesk', sans-serif;
@@ -3020,9 +3063,11 @@
       .mobile-sticky-meta {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         font-family: 'DM Mono', monospace;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
+        min-width: 0;
+        overflow: hidden;
       }
       .mobile-sticky-dot {
         width: 8px;
@@ -3034,8 +3079,10 @@
       }
       .mobile-sticky-tone {
         color: var(--muted);
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .mobile-sticky-price {
         font-weight: 700;
@@ -3181,13 +3228,34 @@
       }
       .tag-view-toggle {
         width: 100%;
+        max-width: 100%;
         display: flex;
       }
       .tag-view-btn {
-        flex: 1;
+        flex: 1 1 0;
+        min-width: 0;
         justify-content: center;
-        padding: 6px 8px;
-        font-size: 0.68rem;
+        padding: 7px 6px;
+        font-size: 0.64rem;
+        line-height: 1.25;
+        gap: 4px;
+        white-space: normal;
+        text-align: center;
+      }
+      .in-stock-box .opt-status-pill {
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .mobile-sticky-checkout {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      }
+      .mobile-sticky-btn-cart {
+        padding: 8px 9px;
+        font-size: 0.7rem;
+      }
+      .mobile-sticky-btn-order {
+        padding: 8px 10px;
+        font-size: 0.72rem;
         white-space: nowrap;
       }
     }
@@ -3354,7 +3422,8 @@
                   Front (Spotify Code)
                 </button>
                 <button type="button" class="tag-view-btn" id="btnViewBack" role="tab" aria-selected="false" aria-controls="tagCard3d">
-                  ✍️ Back (Personalized Name)
+                  <svg class="view-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:none;" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  Back (Personalized Name)
                 </button>
               </div>
 
@@ -3662,11 +3731,7 @@
             <div class="form-group" style="position:relative;">
               <div class="form-label" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                 <label for="spotifyUrl" style="margin-bottom:0; cursor:pointer;">
-                  <span id="spotifyUrlLabelText">Spotify Link or Code <span class="req-star">*</span></span>
-                </label>
-                <label class="spotify-upload-badge-btn" for="spotifyCodeUploadInput" title="Upload Spotify Code Screenshot or Image">
-                  📁 Upload
-                  <input type="file" id="spotifyCodeUploadInput" accept="image/*" style="display:none;" />
+                  <span id="spotifyUrlLabelText">Spotify Link <span class="req-star">*</span></span>
                 </label>
               </div>
               <div style="position:relative;">
@@ -3674,14 +3739,6 @@
                 <button type="button" class="spotify-paste-btn" id="btnPasteClipboard" title="Paste from clipboard">
                   📋 Paste
                 </button>
-              </div>
-              <!-- Uploaded code notice badge -->
-              <div id="uploadedCodeNotice" style="display:none; align-items:center; justify-content:space-between; margin-top:8px; padding:6px 12px; background:rgba(245,208,97,0.12); border:1px solid rgba(245,208,97,0.4); border-radius:4px; font-family:'DM Mono', monospace; font-size:0.75rem; color:var(--gold);">
-                <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
-                  <span>✓ Uploaded Code:</span>
-                  <span id="uploadedCodeName" style="color:var(--cream); max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700;"></span>
-                </div>
-                <button type="button" id="btnRemoveUploadedCode" style="background:none; border:none; color:var(--crimson-bright); cursor:pointer; font-family:'DM Mono', monospace; font-size:0.72rem; font-weight:700; padding:2px 6px;" title="Remove uploaded code image">✕ Remove</button>
               </div>
               <div class="field-error-msg" id="spotifyUrlError" style="display:none;"></div>
 
@@ -3756,7 +3813,7 @@
                   <div class="back-option-radio"><div class="back-radio-dot"></div></div>
                   <div class="back-option-info">
                     <div class="back-option-title-row">
-                      <span class="back-option-name">✍️ Writing / Text</span>
+                      <span class="back-option-name"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; vertical-align:-2px; margin-right:5px;" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Writing / Text</span>
                       <span class="back-option-price">+₹50</span>
                     </div>
                     <p class="back-option-desc">Laser-engrave your name, anniversary date, quote, or message in any language or format (+₹50).</p>
@@ -3979,9 +4036,13 @@
 
             <!-- Order Action Buttons -->
             <div class="order-actions">
+              <div class="payment-lock-hint is-visible" id="paymentLockHint" role="status">
+                🔒 Paste your Spotify link above to unlock payment
+              </div>
               <!-- Razorpay Secure Online Payment (Metal Keychain Only: 1/2/3 Keychains × No Text / Text) -->
               <div class="razorpay-payment-box" id="razorpayPaymentBox">
-                <div class="rzp-btn-wrap" id="razorpayBtnWrap">
+                <div class="rzp-btn-wrap is-locked" id="razorpayBtnWrap" aria-disabled="true">
+                  <button type="button" class="rzp-lock-shield" id="rzpLockShield" aria-label="Paste your Spotify link above to unlock payment" title="Paste your Spotify link above to enable payment"></button>
                   <div class="rzp-btn-slot" id="rzpSlotNone1" data-back="none" data-qty="1">
                     <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6rupM9Ml50q3e" async> </script> </form>
                   </div>
@@ -4411,12 +4472,6 @@
     const metalEngraveInput = document.getElementById('metalEngravingText');
     const metalEngravingError = document.getElementById('metalEngravingError');
     const metalCharCountDisplay = document.getElementById('metalCharCountDisplay');
-
-    // Spotify Code File Upload Elements
-    const spotifyCodeUploadInput = document.getElementById('spotifyCodeUploadInput');
-    const uploadedCodeNotice = document.getElementById('uploadedCodeNotice');
-    const uploadedCodeName = document.getElementById('uploadedCodeName');
-    const btnRemoveUploadedCode = document.getElementById('btnRemoveUploadedCode');
 
     function updateNfcKeychainIndicator(isOn) {
       if (keychainNfcIndicator) {
@@ -5097,9 +5152,9 @@
       const spotifyVal = spotifyUrlInput ? spotifyUrlInput.value.trim() : '';
       let valid = true;
 
-      // 1. Spotify link or uploaded code is required for scannable music code (Tag 1)
-      if (!spotifyVal && !state.uploadedCodeImg) {
-        showFieldError(spotifyUrlInput, spotifyErr, 'Please paste your Spotify link or upload a code image.');
+      // 1. Valid Spotify link is required for scannable music code (Tag 1)
+      if (!spotifyVal || !isValidSpotifyInput(spotifyVal)) {
+        showFieldError(spotifyUrlInput, spotifyErr, !spotifyVal ? 'Please paste your Spotify link before continuing.' : 'Please paste a valid Spotify link (e.g. open.spotify.com/track/...).');
         if (spotifyUrlInput) spotifyUrlInput.focus();
         valid = false;
       }
@@ -5226,7 +5281,7 @@
           btnAddCart.style.opacity = '1';
           btnAddCart.style.pointerEvents = 'auto';
         }
-        if (btnStickyOrder) btnStickyOrder.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> <span>Order Metal (₹169)</span>';
+        if (btnStickyOrder) btnStickyOrder.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.072.376-.043.101-.116.433-.506.549-.68.116-.173.231-.145.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12 0 2.155.57 4.178 1.564 5.928l-1.564 5.714 5.861-1.537c1.7 1.006 3.684 1.572 5.803 1.572 6.627 0 12-5.373 12-12s-5.373-12-12-12zm0 22.083c-1.895 0-3.662-.518-5.183-1.422l-.372-.222-3.851 1.01 1.028-3.753-.243-.387c-1.007-1.603-1.543-3.468-1.543-5.309 0-5.56 4.523-10.083 10.083-10.083 5.56 0 10.083 4.523 10.083 10.083 0 5.56-4.523 10.083-10.083 10.083z"/></svg> <span>Order (₹169)</span>';
         if (btnStickyCart) btnStickyCart.style.display = 'inline-flex';
       } else {
         if (inStockBox) inStockBox.style.display = 'none';
@@ -5907,6 +5962,12 @@
     const btnPasteClipboard = document.getElementById('btnPasteClipboard');
     const sampleRefBadge = document.getElementById('sampleRefBadge');
 
+    function isValidSpotifyInput(val) {
+      if (!val || typeof val !== 'string') return false;
+      const trimmed = val.trim();
+      return Boolean(parseSpotifyLink(trimmed) || /^https?:\/\/(?:open\.)?spotify\.link\/[A-Za-z0-9]+/i.test(trimmed));
+    }
+
     function parseSpotifyLink(input) {
       if (!input || typeof input !== 'string') return null;
       const str = input.trim();
@@ -6089,14 +6150,19 @@
           realSpotifyCodeWrap.style.display = 'flex';
           updateCodeFilterColor(state.finish);
         }
-        if (sampleRefBadge && !state.uploadedCodeImg) {
+        if (sampleRefBadge) {
           sampleRefBadge.textContent = 'Sample Code (For Reference Only)';
           sampleRefBadge.classList.remove('is-live');
         }
+        if (typeof updateCheckoutSummary === 'function') updateCheckoutSummary();
+        if (typeof syncPaymentGateUI === 'function') syncPaymentGateUI();
         return;
       }
 
       state.spotifyUrl = parsed.url;
+      clearFieldError(spotifyUrlInput, document.getElementById('spotifyUrlError'));
+      if (typeof updateCheckoutSummary === 'function') updateCheckoutSummary();
+      if (typeof syncPaymentGateUI === 'function') syncPaymentGateUI();
       if (duoZoneSong1) {
         duoZoneSong1.textContent = state.song || (parsed.type.toUpperCase() + ': ' + parsed.id.slice(0, 10));
         duoZoneSong1.style.display = 'block';
@@ -6448,104 +6514,9 @@
       });
     });
 
-    // Spotify Code Image Upload Handler (Supports uploading screenshot / image of Spotify Code)
-    if (spotifyCodeUploadInput) {
-      spotifyCodeUploadInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (!file.type.startsWith('image/')) {
-          showToast('⚠️ Please upload an image file (PNG, JPG, WebP)');
-          return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = (loadEvt) => {
-          const dataUrl = loadEvt.target.result;
-          state.uploadedCodeImg = dataUrl;
-          state.uploadedCodeName = file.name;
-
-          if (uploadedCodeNotice) uploadedCodeNotice.style.display = 'flex';
-          if (uploadedCodeName) uploadedCodeName.textContent = file.name;
-
-          // Clear validation errors
-          clearFieldError(spotifyUrlInput, document.getElementById('spotifyUrlError'));
-
-          // 1. Metal Tag Preview
-          if (metalFrontImg) {
-            metalFrontImg.src = 'metal_front_clean.png?v=20261031_1555';
-          }
-          if (metalRealSpotifyCode) {
-            metalRealSpotifyCode.innerHTML = `<img src="${dataUrl}" alt="Uploaded Spotify Code" style="max-width:100%; max-height:100%; object-fit:contain; display:block;" />`;
-          }
-          if (metalCodeOverlay) {
-            metalCodeOverlay.style.display = 'flex';
-          }
-
-          // 2. Standard Tag Preview
-          if (realSpotifyCodeWrap) {
-            realSpotifyCodeWrap.innerHTML = `<img src="${dataUrl}" alt="Uploaded Spotify Code" style="max-height:85%; max-width:90%; object-fit:contain;" />`;
-            realSpotifyCodeWrap.style.display = 'flex';
-          }
-
-          // 3. Duo Tag Preview
-          if (duoZoneSong1) {
-            duoZoneSong1.textContent = 'UPLOADED CODE';
-            duoZoneSong1.style.display = 'block';
-          }
-          if (duoRealCode1) {
-            duoRealCode1.innerHTML = `<img src="${dataUrl}" alt="Uploaded Spotify Code" style="max-height:85%; max-width:90%; object-fit:contain;" />`;
-          }
-          if (duoCodeOverlay1) duoCodeOverlay1.style.display = 'flex';
-          if (!state.isDuoSeparate && duoCodeOverlay2) {
-            if (duoRealCode2) duoRealCode2.innerHTML = `<img src="${dataUrl}" alt="Uploaded Spotify Code" style="max-height:85%; max-width:90%; object-fit:contain;" />`;
-            duoCodeOverlay2.style.display = 'flex';
-          }
-          updateDuoFrontModelImage();
-
-          // 4. Update preview badge
-          if (sampleRefBadge) {
-            sampleRefBadge.textContent = 'Uploaded Spotify Code ✓';
-            sampleRefBadge.classList.add('is-live');
-          }
-
-          setKeychainView('front');
-          updateCheckoutSummary();
-          showToast('📁 Spotify code uploaded! Keychain preview updated.');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if (btnRemoveUploadedCode) {
-      btnRemoveUploadedCode.addEventListener('click', () => {
-        state.uploadedCodeImg = null;
-        state.uploadedCodeName = '';
-        if (spotifyCodeUploadInput) spotifyCodeUploadInput.value = '';
-        if (uploadedCodeNotice) uploadedCodeNotice.style.display = 'none';
-
-        if (state.spotifyUrl) {
-          handleSpotifyLinkChange(state.spotifyUrl);
-        } else {
-          if (metalFrontImg) metalFrontImg.src = 'metal_front_clean.png?v=20261031_1555';
-          if (metalCodeOverlay) {
-            metalCodeOverlay.style.display = 'flex';
-            if (metalRealSpotifyCode) metalRealSpotifyCode.innerHTML = SAMPLE_SPOTIFY_SVG;
-          }
-          if (realSpotifyCodeWrap) {
-            realSpotifyCodeWrap.innerHTML = SAMPLE_SPOTIFY_SVG;
-            updateCodeFilterColor(state.finish);
-          }
-          if (sampleRefBadge) {
-            sampleRefBadge.textContent = 'Sample Code (For Reference Only)';
-            sampleRefBadge.classList.remove('is-live');
-          }
-          if (duoCodeOverlay1) duoCodeOverlay1.style.display = 'none';
-          if (duoZoneSong1) duoZoneSong1.style.display = 'none';
-          if (!state.isDuoSeparate && duoCodeOverlay2) duoCodeOverlay2.style.display = 'none';
-          updateDuoFrontModelImage();
-        }
-        updateCheckoutSummary();
-        showToast('Uploaded code removed');
+    if (spotifyUrlInput) {
+      spotifyUrlInput.addEventListener('input', () => {
+        if (typeof syncPaymentGateUI === 'function') syncPaymentGateUI();
       });
     }
 
@@ -6721,8 +6692,6 @@
           state.backCustomization = 'none';
           state.uploadedBackImg = null;
           state.uploadedBackImgName = '';
-          if (spotifyCodeUploadInput) spotifyCodeUploadInput.value = '';
-          if (uploadedCodeNotice) uploadedCodeNotice.style.display = 'none';
           if (backImageUploadInput) backImageUploadInput.value = '';
           if (dropzoneEmpty) dropzoneEmpty.style.display = 'block';
           if (dropzoneUploaded) dropzoneUploaded.style.display = 'none';
@@ -7362,11 +7331,77 @@
       }
     }
 
+    function hasReadySpotifyLink() {
+      if (state.product === 'rky001') return true;
+      const cart = (window.TuneTagzCart && window.TuneTagzCart.getCart()) || [];
+      if (cart.length > 0) {
+        return cart.every(item => Boolean(item && item.spotifyUrl && item.spotifyUrl.trim()));
+      }
+      const rawVal = spotifyUrlInput ? spotifyUrlInput.value.trim() : '';
+      const valid1 = Boolean(state.spotifyUrl || isValidSpotifyInput(rawVal));
+      if (state.product === 'duo001' && state.isDuoSeparate) {
+        const rawVal2 = spotifyUrl2Input ? spotifyUrl2Input.value.trim() : '';
+        const valid2 = Boolean(state.spotifyUrl2 || isValidSpotifyInput(rawVal2));
+        return valid1 && valid2;
+      }
+      return valid1;
+    }
+
+    function promptSpotifyLinkFirst() {
+      const spotifyErr = document.getElementById('spotifyUrlError');
+      if (spotifyUrlInput) {
+        showFieldError(spotifyUrlInput, spotifyErr, 'Please paste your Spotify link first to unlock payment.');
+        spotifyUrlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => spotifyUrlInput.focus(), 250);
+      }
+      showToast('🔒 Paste your Spotify link first to unlock payment.');
+    }
+
+    function syncPaymentGateUI() {
+      const isMetal = (state.product === 'mtl001');
+      const unlocked = hasReadySpotifyLink();
+      const locked = isMetal && !unlocked;
+
+      const rzpWrap = document.getElementById('razorpayBtnWrap');
+      const lockHint = document.getElementById('paymentLockHint');
+      const btnWa = document.getElementById('btnOrderWhatsapp');
+      const btnStickyOrder = document.getElementById('mobileStickyBtnOrder');
+
+      if (rzpWrap) {
+        rzpWrap.classList.toggle('is-locked', locked);
+        rzpWrap.setAttribute('aria-disabled', String(locked));
+      }
+      if (lockHint) {
+        lockHint.classList.toggle('is-visible', locked);
+      }
+      if (btnWa) {
+        btnWa.classList.toggle('is-locked', locked);
+        btnWa.setAttribute('aria-disabled', String(locked));
+      }
+      if (btnStickyOrder) {
+        btnStickyOrder.classList.toggle('is-locked', locked);
+        btnStickyOrder.setAttribute('aria-disabled', String(locked));
+      }
+    }
+
+    const rzpLockShield = document.getElementById('rzpLockShield');
+    if (rzpLockShield) {
+      rzpLockShield.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        promptSpotifyLinkFirst();
+      });
+    }
+
     // 1. WhatsApp Order / Waitlist Handler
     document.getElementById('btnOrderWhatsapp').addEventListener('click', () => {
       if (state.product !== 'mtl001') {
         const waitMsg = encodeURIComponent(`Hi TuneTagZ! Please add me to the priority drop waitlist for: ${state.productName}.`);
         window.open(`https://wa.me/919447776106?text=${waitMsg}`, '_blank');
+        return;
+      }
+      if (!hasReadySpotifyLink()) {
+        promptSpotifyLinkFirst();
         return;
       }
       const order = generateOrderSummary();
@@ -7400,6 +7435,7 @@
       document.querySelectorAll('#razorpayBtnWrap .rzp-btn-slot').forEach(slot => {
         slot.style.display = (slot.id === targetId) ? 'flex' : 'none';
       });
+      syncPaymentGateUI();
     }
 
     // 2b. Razorpay Payment Button Validation & Pending Order Snapshot (Capture Phase)
@@ -7435,6 +7471,12 @@
           e.preventDefault();
           e.stopPropagation();
           showToast('⚠️ Online payment is currently only available for Spotify Metal Tag.');
+          return;
+        }
+        if (!hasReadySpotifyLink()) {
+          e.preventDefault();
+          e.stopPropagation();
+          promptSpotifyLinkFirst();
           return;
         }
         const order = generateOrderSummary();
@@ -7689,6 +7731,10 @@
 
     if (mobileStickyBtnOrder) {
       mobileStickyBtnOrder.addEventListener('click', () => {
+        if (state.product === 'mtl001' && !hasReadySpotifyLink()) {
+          promptSpotifyLinkFirst();
+          return;
+        }
         const order = generateOrderSummary();
         if (!order) return;
         const actionsBox = document.querySelector('.order-actions');
