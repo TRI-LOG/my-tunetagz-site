@@ -39,7 +39,7 @@ This guide explains how to connect your **TuneTagZ** store with **Google Sheets*
 
 ### Step 2: Paste the Webhook Code
 1. Delete any existing boilerplate code in the editor (`Code.gs`).
-2. Open [`google-apps-script.js`](./google-apps-script.js) from your project folder.
+2. Open [`backend/google-apps-script.js`](../backend/google-apps-script.js) from your project folder.
 3. Copy all code and paste it into the Google Apps Script editor.
 4. *(Optional)* If you want email alerts sent to a specific email rather than your Google account, set `ADMIN_EMAIL = "your-email@gmail.com"` on line 22.
 5. Click **Save** (💾 icon or `Ctrl + S` / `Cmd + S`).
@@ -51,12 +51,13 @@ This guide explains how to connect your **TuneTagZ** store with **Google Sheets*
    - **Description**: `TuneTagz Order Webhook v2`
    - **Execute as**: `Me (your-email@gmail.com)`
    - **Who has access**: `Anyone` *(Crucial so orders from your website visitors can sync)*
+   - Before deploying, add **Script properties** (Project Settings → Script properties): `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Without them every Razorpay payment is logged as `UNVERIFIED`. Never commit these keys.
 4. Click **Deploy**.
 5. When prompted with "Authorization required", click **Authorize access**, select your Google account, click **Advanced** > **Go to Untitled project (unsafe)**, and click **Allow**.
 6. Copy the **Web app URL** (it looks like `https://script.google.com/macros/s/.../exec`).
 
 ### Step 4: Verify in `order.html`
-- In [`order.html`](./order.html#L6939), update `GOOGLE_SHEET_WEBHOOK_URL` with your new Web app URL if it has changed:
+- In [`order.html`](../order.html), update `GOOGLE_SHEET_WEBHOOK_URL` with your new Web app URL if it has changed:
   ```javascript
   const GOOGLE_SHEET_WEBHOOK_URL = window.TUNETAGZ_GOOGLE_SHEET_URL || "YOUR_NEW_WEB_APP_URL_HERE";
   ```
@@ -102,3 +103,10 @@ The script automatically generates and formats the following 33 columns in the *
 | **AE** | `Payment Channel` | `WhatsApp Checkout`, `Instagram DM`, or `Direct Receipt` |
 | **AF** | `Payment Status` | `Pending Verification` / `Receipt Logged` |
 | **AG** | `Raw Item JSON` | Complete uncompressed JSON for 100% data preservation |
+
+
+## Security notes (read before deploying)
+
+- The web app URL is public by design (it is in `order.html`). The script therefore never trusts the browser: it sanitises every field, caps sizes and daily volume, and decides `PAID` only after asking the Razorpay API.
+- If the URL is ever abused or leaked in a way you don't like, create a **New deployment** (new URL), update `order.html`, then archive the old deployment.
+- See [`SECURITY.md`](../SECURITY.md) for the full threat model.
