@@ -207,10 +207,6 @@ function doPost(e) {
     lock.waitLock(25000); // one order at a time: no interleaved rows, no duplicate-payment race
     locked = true;
 
-    if (!underDailyCap_("orders", DAILY_ORDER_CAP)) {
-      return json_({ status: "error", message: "Order intake paused (daily limit). Please use WhatsApp." });
-    }
-
     var payload = sanitizePayload_(parsed);
 
     // Payment status is decided HERE, never by the browser.
@@ -234,6 +230,11 @@ function doPost(e) {
       } else {
         payload.paymentStatus = "UNVERIFIED payment claim (" + v.reason + "): " + payload.razorpayPaymentId;
       }
+    }
+
+    // Spam brake applies to unverified orders only, so junk can never block a real paid order.
+    if (!paymentVerified && !underDailyCap_("orders", DAILY_ORDER_CAP)) {
+      return json_({ status: "error", message: "Order intake paused (daily limit). Please use WhatsApp." });
     }
 
     var sheet = getOrCreateOrdersSheet();
