@@ -8,3 +8,7 @@ clean_capture.js
 run_tests.js
 prepare_metal_back_plate.js
 *.bak_*
+.env
+.env.*
+*.bak.png
+*_old.png

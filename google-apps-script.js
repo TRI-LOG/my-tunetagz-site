@@ -25,19 +25,217 @@ var ADMIN_EMAIL = ""; // e.g. "tunetagz.official@gmail.com" or leave empty to au
 var SHEET_NAME = "Orders";
 var DRIVE_FOLDER_NAME = "TuneTagz Orders Uploads";
 
+// ---- Hardening limits -------------------------------------------------------
+// Razorpay API keys are NOT stored in code. In the Apps Script editor go to
+// Project Settings > Script properties and add:
+//   RAZORPAY_KEY_ID      (use a restricted/read-only key if Razorpay offers one)
+//   RAZORPAY_KEY_SECRET
+var MAX_BODY_CHARS = 8000000;          // whole POST body (images are base64)
+var MAX_ITEMS = 10;                    // keychains per order
+var MAX_IMAGE_CHARS = 4000000;         // ~3 MB image once base64-decoded
+var DAILY_ORDER_CAP = 150;             // orders accepted per day (spam brake)
+var DAILY_EMAIL_CAP = 40;              // alert emails per day (protects MailApp quota)
+
+/** Strip control chars and cap length. Always returns a string. */
+function clean_(v, max) {
+  if (v === null || v === undefined) return "";
+  return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").slice(0, max || 200);
+}
+
+/** Finite number, clamped; anything else becomes 0. */
+function num_(v, max) {
+  var n = Number(v);
+  if (!isFinite(n) || n < 0) return 0;
+  return Math.min(n, max || 1000000);
+}
+
+/** Only genuine Spotify web URLs survive; everything else becomes "". */
+function spotifyUrl_(v) {
+  var u = clean_(v, 300).trim();
+  return /^https:\/\/open\.spotify\.com\/(intl-[a-z]{2,5}\/)?(track|playlist|album|artist|user)\/[A-Za-z0-9_\-]+(\?[A-Za-z0-9_=&%\-]*)?$/.test(u) ? u : "";
+}
+
+/** Accept only small png/jpeg/webp data URLs. SVG is rejected (script-capable). */
+function imageDataUrl_(v) {
+  if (typeof v !== "string" || v.length > MAX_IMAGE_CHARS) return "";
+  var m = v.slice(0, 40).match(/^data:image\/(png|jpeg|webp);base64,/);
+  return m ? v : "";
+}
+
+/** Neutralise spreadsheet formulas: text starting with = + - @ is stored as plain text. */
+function cell_(v) {
+  if (typeof v !== "string") return v;
+  return /^[=+\-@\t\r]/.test(v) ? "'" + v : v;
+}
+
+/** HTML-escape every string inside an object/array (deep copy). */
+function escapeDeep_(v) {
+  if (typeof v === "string") {
+    return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  if (Array.isArray(v)) return v.map(escapeDeep_);
+  if (v && typeof v === "object") {
+    var o = {};
+    for (var k in v) { if (Object.prototype.hasOwnProperty.call(v, k)) o[k] = escapeDeep_(v[k]); }
+    return o;
+  }
+  return v;
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Counts events per IST day in Script Properties; returns false once the cap is hit. */
+function underDailyCap_(name, cap) {
+  var props = PropertiesService.getScriptProperties();
+  var key = name + "_" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd");
+  var n = Number(props.getProperty(key) || 0);
+  if (n >= cap) return false;
+  props.setProperty(key, String(n + 1));
+  return true;
+}
+
+/**
+ * Asks Razorpay itself whether this payment really succeeded. The browser's
+ * claim is never trusted. Returns {ok, amount, reason}.
+ */
+function verifyRazorpayPayment_(paymentId) {
+  if (!/^pay_[A-Za-z0-9]{8,30}$/.test(paymentId)) return { ok: false, reason: "malformed payment id" };
+  var props = PropertiesService.getScriptProperties();
+  var keyId = props.getProperty("RAZORPAY_KEY_ID");
+  var keySecret = props.getProperty("RAZORPAY_KEY_SECRET");
+  if (!keyId || !keySecret) return { ok: false, reason: "Razorpay keys not set in Script properties" };
+  try {
+    var res = UrlFetchApp.fetch("https://api.razorpay.com/v1/payments/" + paymentId, {
+      method: "get",
+      headers: { Authorization: "Basic " + Utilities.base64Encode(keyId + ":" + keySecret) },
+      muteHttpExceptions: true
+    });
+    if (res.getResponseCode() !== 200) return { ok: false, reason: "Razorpay HTTP " + res.getResponseCode() };
+    var p = JSON.parse(res.getContentText());
+    if (p.status !== "captured") return { ok: false, reason: "status=" + p.status };
+    if (p.currency !== "INR") return { ok: false, reason: "currency=" + p.currency };
+    return { ok: true, amount: Number(p.amount) / 100 };
+  } catch (err) {
+    return { ok: false, reason: "verify error" };
+  }
+}
+
+/** Builds a trusted copy of the browser payload. Nothing from the client is used as-is. */
+function sanitizePayload_(raw) {
+  var orderId = clean_(raw.orderId, 40);
+  if (!/^[A-Za-z0-9\-]{3,40}$/.test(orderId)) {
+    orderId = "TZ-" + Math.floor(10000 + Math.random() * 90000);
+  }
+  var phone = clean_(raw.phone, 20).replace(/[^0-9+\s\-]/g, "");
+  var pincode = clean_(raw.pincode, 10).replace(/[^0-9A-Za-z\s\-]/g, "");
+
+  var rawItems = (Array.isArray(raw.items) && raw.items.length > 0) ? raw.items : [raw];
+  var items = [];
+  for (var i = 0; i < Math.min(rawItems.length, MAX_ITEMS); i++) {
+    var it = rawItems[i] || {};
+    items.push({
+      itemNumber: num_(it.itemNumber, 100) || (i + 1),
+      totalUnits: num_(it.totalUnits, 100) || Math.min(rawItems.length, MAX_ITEMS),
+      unitLabel: clean_(it.unitLabel, 20),
+      productKey: clean_(it.productKey, 20),
+      productName: clean_(it.productName, 80),
+      finish: clean_(it.finish, 80),
+      quantity: Math.max(1, Math.min(num_(it.quantity, 50), 50)),
+      unitBasePrice: num_(it.unitBasePrice, 100000),
+      unitTotalPrice: num_(it.unitTotalPrice, 100000),
+      spotifySource: clean_(it.spotifySource, 60),
+      songTitle: clean_(it.songTitle || it.song, 150),
+      artist: clean_(it.artist, 150),
+      spotifyUrl: spotifyUrl_(it.spotifyUrl),
+      song2: clean_(it.song2, 150),
+      spotifyUrl2: spotifyUrl_(it.spotifyUrl2),
+      backCustomization: ["none", "text", "image"].indexOf(it.backCustomization) >= 0 ? it.backCustomization : "none",
+      backText: clean_(it.backText || it.engrave, 120),
+      backTextSize: clean_(it.backTextSize || it.textSize, 12),
+      engrave2: clean_(it.engrave2, 120),
+      hasNfc: it.hasNfc === true,
+      hasGiftBox: it.hasGiftBox === true,
+      isDuoSeparate: it.isDuoSeparate === true,
+      uploadedCodeName: clean_(it.uploadedCodeName, 80),
+      uploadedBackImgName: clean_(it.uploadedBackImgName, 80),
+      uploadedCodeImg: imageDataUrl_(it.uploadedCodeImg),
+      uploadedBackImg: imageDataUrl_(it.uploadedBackImg)
+    });
+  }
+
+  return {
+    orderId: orderId,
+    customerName: clean_(raw.customerName, 100),
+    phone: phone,
+    streetAddress: clean_(raw.streetAddress, 200),
+    city: clean_(raw.city, 80),
+    pincode: pincode,
+    fullAddress: clean_(raw.fullAddress || raw.address, 400),
+    claimedTotal: num_(raw.totalAmount, 1000000),
+    itemsSummary: clean_(raw.itemsSummary, 3000),
+    channel: clean_(raw.channel || raw.paymentMethod, 60) || "Online Order",
+    razorpayPaymentId: clean_(raw.razorpayPaymentId, 40),
+    createdAt: Utilities.formatDate(new Date(), "Asia/Kolkata", "dd/MM/yyyy, hh:mm:ss a"),
+    items: items
+  };
+}
+
 /**
  * HTTP POST Handler - Receives order JSON from TuneTagz website
  */
 function doPost(e) {
+  var lock = LockService.getScriptLock();
+  var locked = false;
   try {
     if (!e || !e.postData || !e.postData.contents) {
-      return ContentService.createTextOutput(JSON.stringify({
-        status: "error",
-        message: "No post data received"
-      })).setMimeType(ContentService.MimeType.JSON);
+      return json_({ status: "error", message: "No post data received" });
+    }
+    if (e.postData.contents.length > MAX_BODY_CHARS) {
+      return json_({ status: "error", message: "Payload too large" });
     }
 
-    var payload = JSON.parse(e.postData.contents);
+    var parsed;
+    try { parsed = JSON.parse(e.postData.contents); } catch (pe) {
+      return json_({ status: "error", message: "Invalid JSON" });
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json_({ status: "error", message: "Invalid payload" });
+    }
+
+    lock.waitLock(25000); // one order at a time: no interleaved rows, no duplicate-payment race
+    locked = true;
+
+    if (!underDailyCap_("orders", DAILY_ORDER_CAP)) {
+      return json_({ status: "error", message: "Order intake paused (daily limit). Please use WhatsApp." });
+    }
+
+    var payload = sanitizePayload_(parsed);
+
+    // Payment status is decided HERE, never by the browser.
+    var paymentVerified = false;
+    payload.totalAmount = payload.claimedTotal;
+    payload.paymentStatus = "Pending Verification";
+    if (payload.razorpayPaymentId) {
+      var props = PropertiesService.getScriptProperties();
+      if (props.getProperty("pay_" + payload.razorpayPaymentId)) {
+        return json_({ status: "success", duplicate: true, orderId: payload.orderId, unitsLogged: 0 });
+      }
+      var v = verifyRazorpayPayment_(payload.razorpayPaymentId);
+      if (v.ok) {
+        paymentVerified = true;
+        payload.channel = "Razorpay Online Payment";
+        payload.totalAmount = v.amount;
+        payload.paymentStatus = "PAID (Razorpay: " + payload.razorpayPaymentId + ")" +
+          (Math.abs(v.amount - payload.claimedTotal) > 1 && payload.claimedTotal > 0
+            ? " | CHECK AMOUNT: paid \u20B9" + v.amount + " vs cart \u20B9" + payload.claimedTotal : "");
+        props.setProperty("pay_" + payload.razorpayPaymentId, payload.orderId);
+      } else {
+        payload.paymentStatus = "UNVERIFIED payment claim (" + v.reason + "): " + payload.razorpayPaymentId;
+      }
+    }
+
     var sheet = getOrCreateOrdersSheet();
     var driveFolder = getOrCreateDriveFolder();
 
@@ -45,7 +243,7 @@ function doPost(e) {
 
     // Iterate through each keychain item in the order
     // (If multiple different keychains were in cart, each is added as its own row with the SAME order number)
-    var items = payload.items && payload.items.length > 0 ? payload.items : [payload];
+    var items = payload.items;
 
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
@@ -56,7 +254,7 @@ function doPost(e) {
       // Save uploaded Spotify code image to Google Drive if present
       var codeImgDriveUrl = "";
       if (it.uploadedCodeImg && it.uploadedCodeImg.indexOf("data:image") === 0) {
-        var codeFileName = payload.orderId + "_Item" + itemNum + "_SpotifyCode_" + (it.uploadedCodeName || "code.png");
+        var codeFileName = safeFileName_(payload.orderId + "_Item" + itemNum + "_SpotifyCode_" + (it.uploadedCodeName || "code.png"));
         codeImgDriveUrl = saveBase64ImageToDrive(it.uploadedCodeImg, codeFileName, driveFolder);
       } else if (it.uploadedCodeName) {
         codeImgDriveUrl = it.uploadedCodeName;
@@ -65,7 +263,7 @@ function doPost(e) {
       // Save uploaded metal back photo to Google Drive if present
       var backImgDriveUrl = "";
       if (it.uploadedBackImg && it.uploadedBackImg.indexOf("data:image") === 0) {
-        var backFileName = payload.orderId + "_Item" + itemNum + "_BackPhoto_" + (it.uploadedBackImgName || "back_photo.png");
+        var backFileName = safeFileName_(payload.orderId + "_Item" + itemNum + "_BackPhoto_" + (it.uploadedBackImgName || "back_photo.png"));
         backImgDriveUrl = saveBase64ImageToDrive(it.uploadedBackImg, backFileName, driveFolder);
       } else if (it.uploadedBackImgName) {
         backImgDriveUrl = it.uploadedBackImgName;
@@ -114,8 +312,14 @@ function doPost(e) {
         payload.totalAmount || 0,                                                              // 30. Order Grand Total (₹)
         payload.channel || payload.paymentMethod || "Online Order",                            // 31. Payment / Checkout Channel
         payload.paymentStatus || "Pending Verification",                                       // 32. Payment Status
-        JSON.stringify(it)                                                                     // 33. Raw Item JSON (Zero Data Loss)
+        JSON.stringify(rawItemForSheet_(it))                                                   // 33. Raw Item JSON (images stripped)
       ];
+
+      // Neutralise formulas in every cell except our own Drive HYPERLINKs
+      row = row.map(function (v, idx) {
+        if ((idx === 19 || idx === 25) && typeof v === "string" && /^=HYPERLINK\("https:\/\/drive\.google\.com\//.test(v)) return v;
+        return cell_(v);
+      });
 
       sheet.appendRow(row);
 
@@ -141,52 +345,44 @@ function doPost(e) {
 
     // Send instant email notification with full order breakdown
     try {
-      sendOrderEmailNotification(payload, processedItems);
+      if (paymentVerified || underDailyCap_("emails", DAILY_EMAIL_CAP)) {
+        sendOrderEmailNotification(payload, processedItems);
+      }
     } catch (mailErr) {
       Logger.log("Email Notification Warning: " + mailErr.toString());
     }
 
-    return ContentService.createTextOutput(JSON.stringify({
+    return json_({
       status: "success",
       orderId: payload.orderId,
       unitsLogged: items.length,
-      timestamp: payload.createdAt
-    })).setMimeType(ContentService.MimeType.JSON);
+      paid: paymentVerified
+    });
 
   } catch (err) {
     Logger.log("Fatal doPost Error: " + err.toString());
-    return ContentService.createTextOutput(JSON.stringify({
-      status: "error",
-      error: err.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
+    return json_({ status: "error", error: "Internal error" }); // no stack/details to the caller
+  } finally {
+    if (locked) lock.releaseLock();
   }
+}
+
+function safeFileName_(name) {
+  return String(name).replace(/[^A-Za-z0-9._\-]/g, "_").slice(0, 100);
+}
+
+function rawItemForSheet_(it) {
+  var c = {};
+  for (var k in it) { if (k !== "uploadedCodeImg" && k !== "uploadedBackImg") c[k] = it[k]; }
+  return c;
 }
 
 /**
  * HTTP GET Handler - Diagnostic status page
  */
 function doGet(e) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = ss.getSheetByName(SHEET_NAME);
-  var rowCount = sheet ? Math.max(0, sheet.getLastRow() - 1) : 0;
-
-  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>TuneTagZ Webhook Status</title>' +
-    '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#030c07;color:#f1eada;padding:40px;line-height:1.6;}' +
-    '.card{max-width:580px;margin:0 auto;background:#051910;border:1px solid #16a34a;border-radius:8px;padding:30px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}' +
-    'h2{color:#22c55e;margin-top:0;} .badge{background:#15803d;color:#fff;padding:4px 10px;border-radius:4px;font-size:0.8rem;font-weight:bold;}' +
-    '.meta{margin-top:20px;font-size:0.9rem;border-top:1px dashed rgba(241,234,218,0.2);padding-top:15px;color:rgba(241,234,218,0.7);}' +
-    '</style></head><body>' +
-    '<div class="card">' +
-    '<h2>🎵 TuneTagZ Google Sheets & Email Webhook</h2>' +
-    '<p><span class="badge">ACTIVE & READY</span> Order logging endpoint is running normally.</p>' +
-    '<div class="meta">' +
-    '<strong>Connected Spreadsheet:</strong> ' + ss.getName() + '<br/>' +
-    '<strong>Target Sheet Tab:</strong> ' + SHEET_NAME + '<br/>' +
-    '<strong>Total Logged Orders:</strong> ' + rowCount + '<br/>' +
-    '<strong>Recipient Admin Email:</strong> ' + (ADMIN_EMAIL || Session.getActiveUser().getEmail()) +
-    '</div></div></body></html>';
-
-  return HtmlService.createHtmlOutput(html);
+  // Intentionally reveals nothing (no sheet name, counts or admin email).
+  return ContentService.createTextOutput("TuneTagZ order endpoint").setMimeType(ContentService.MimeType.TEXT);
 }
 
 /**
@@ -289,7 +485,8 @@ function saveBase64ImageToDrive(base64Data, fileName, folder) {
     var meta = parts[0];
     var data = parts[1];
     var mimeMatch = meta.match(/:(.*?);/);
-    var mimeType = mimeMatch ? mimeMatch[1] : "image/png";
+    var mimeType = mimeMatch ? mimeMatch[1] : "";
+    if (["image/png", "image/jpeg", "image/webp"].indexOf(mimeType) < 0) return "";
 
     var decodedBytes = Utilities.base64Decode(data);
     var blob = Utilities.newBlob(decodedBytes, mimeType, fileName);
@@ -306,14 +503,17 @@ function saveBase64ImageToDrive(base64Data, fileName, folder) {
 /**
  * Sends a rich, formatted HTML email notification to the store owner
  */
-function sendOrderEmailNotification(payload, items) {
+function sendOrderEmailNotification(rawPayload, rawItems) {
+  // Everything below is rendered as HTML: escape all customer-supplied strings first.
+  var payload = escapeDeep_(rawPayload);
+  var items = escapeDeep_(rawItems);
   var recipient = ADMIN_EMAIL || Session.getActiveUser().getEmail();
   if (!recipient) return;
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheetUrl = ss.getUrl();
 
-  var subject = "🎵 TuneTagZ New Order #" + payload.orderId + " - " + payload.customerName + " (₹" + payload.totalAmount + ")";
+  var subject = "🎵 TuneTagZ New Order #" + rawPayload.orderId + " - " + rawPayload.customerName + " (₹" + rawPayload.totalAmount + ")";
 
   // Build items table HTML
   var itemsTableHtml = "";
@@ -391,7 +591,7 @@ function sendOrderEmailNotification(payload, items) {
     to: recipient,
     subject: subject,
     htmlBody: htmlBody,
-    body: "New TuneTagz Order #" + payload.orderId + "\n\nCustomer: " + payload.customerName + " (" + payload.phone + ")\nAddress: " + (payload.fullAddress || payload.address) + "\nTotal: ₹" + payload.totalAmount + "\n\n" + (payload.itemsSummary || "") + "\n\nView Sheet: " + sheetUrl
+    body: "New TuneTagz Order #" + rawPayload.orderId + "\n\nCustomer: " + rawPayload.customerName + " (" + rawPayload.phone + ")\nAddress: " + rawPayload.fullAddress + "\nPayment: " + rawPayload.paymentStatus + "\nTotal: ₹" + rawPayload.totalAmount + "\n\n" + (rawPayload.itemsSummary || "") + "\n\nView Sheet: " + sheetUrl
   });
 }
 

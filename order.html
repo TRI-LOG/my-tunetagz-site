@@ -7491,7 +7491,7 @@
       const paymentId = urlParams.get('razorpay_payment_id') || urlParams.get('payment_id');
       const rzpOrderId = urlParams.get('razorpay_order_id') || '';
       const rzpSignature = urlParams.get('razorpay_signature') || '';
-      if (!paymentId) return;
+      if (!paymentId || !/^pay_[A-Za-z0-9]{8,30}$/.test(paymentId)) return; // ignore junk/forged URL params
 
       let confirmedList = [];
       try {
@@ -7517,7 +7517,7 @@
           const confirmedPayload = Object.assign({}, pendingRecord.payload, {
             channel: 'Razorpay Online Payment',
             paymentMethod: 'Razorpay Online Payment',
-            paymentStatus: `PAID (Razorpay: ${paymentId})`,
+            paymentStatus: `Razorpay return (server-verified: ${paymentId})`,
             razorpayPaymentId: paymentId,
             razorpayOrderId: rzpOrderId,
             razorpaySignature: rzpSignature
@@ -7563,7 +7563,7 @@
             totalAmount: 0,
             channel: 'Razorpay Online Payment',
             paymentMethod: 'Razorpay Online Payment',
-            paymentStatus: `PAID (Razorpay: ${paymentId})`,
+            paymentStatus: `Razorpay return (server-verified: ${paymentId})`,
             razorpayPaymentId: paymentId,
             razorpayOrderId: rzpOrderId,
             createdAt: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
