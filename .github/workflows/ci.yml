@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax-check JavaScript
+        run: |
+          node --check backend/google-apps-script.js
+          node --check assets/js/cart.js
+      - name: Verify local asset references resolve
+        run: python3 .github/scripts/check_links.py
+      - name: Block obvious secrets
+        run: |
+          if grep -rnIE "rzp_(live|test)_[A-Za-z0-9]+|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|key_secret\s*[:=]\s*['\"][A-Za-z0-9]{10,}" \
+              --exclude-dir=.git --exclude-dir=archive .; then
+            echo "Possible secret committed"; exit 1
+          fi

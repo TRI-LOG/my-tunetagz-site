@@ -10,12 +10,12 @@
 
   // Product metadata helper
   const PRODUCT_META = {
-    'spt001': { name: 'Spotify Code Tag (Pooled Selling)', price: 249, poster: 'POSTER 1.png', defaultFinish: 'Matte Black + Silk Gold PLA' },
-    'mtl001': { name: 'Spotify Metal Tag (Available Now)', price: 169, poster: 'POSTER 3.jpg', defaultFinish: 'Metallic Edition' },
-    'nfc001': { name: 'Vinyl Record NFC Tag', price: 199, poster: 'POSTER 4.jpg', defaultFinish: 'Matte Black + Silk Gold PLA' },
-    'duo001': { name: 'Spotify Duo Set', price: 349, poster: 'POSTER 5.jpg', defaultFinish: 'Dual Matte Black + Silk Gold PLA' },
-    'rky001': { name: 'Rocky Keychain', price: 300, poster: 'POSTER 2.png', defaultFinish: 'Matte Black Maze' },
-    'bundle': { name: 'Duet Bundle', price: 899, poster: 'POSTER 1.png', defaultFinish: 'Matte Black + Silk Gold PLA' }
+    'spt001': { name: 'Spotify Code Tag (Pooled Selling)', price: 249, poster: 'assets/img/posters/poster-1.png', defaultFinish: 'Matte Black + Silk Gold PLA' },
+    'mtl001': { name: 'Spotify Metal Tag (Available Now)', price: 169, poster: 'assets/img/posters/poster-3.jpg', defaultFinish: 'Metallic Edition' },
+    'nfc001': { name: 'Vinyl Record NFC Tag', price: 199, poster: 'assets/img/posters/poster-4.jpg', defaultFinish: 'Matte Black + Silk Gold PLA' },
+    'duo001': { name: 'Spotify Duo Set', price: 349, poster: 'assets/img/posters/poster-5.jpg', defaultFinish: 'Dual Matte Black + Silk Gold PLA' },
+    'rky001': { name: 'Rocky Keychain', price: 300, poster: 'assets/img/posters/poster-2.png', defaultFinish: 'Matte Black Maze' },
+    'bundle': { name: 'Duet Bundle', price: 899, poster: 'assets/img/posters/poster-1.png', defaultFinish: 'Matte Black + Silk Gold PLA' }
   };
 
   const CartStore = {
@@ -130,7 +130,7 @@
       if (existingIdx > -1) {
         items[existingIdx].quantity += (itemData.quantity || 1);
       } else {
-        const meta = PRODUCT_META[itemData.productKey] || { name: itemData.name || 'Custom Keychain', price: itemData.unitPrice || 249, poster: 'POSTER 1.png' };
+        const meta = PRODUCT_META[itemData.productKey] || { name: itemData.name || 'Custom Keychain', price: itemData.unitPrice || 249, poster: 'assets/img/posters/poster-1.png' };
         const newItem = {
           id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
           productKey: itemData.productKey,
@@ -805,7 +805,7 @@
       const lineItemSubtotal = (parseInt(item.unitPrice, 10) + (item.isDuoSeparate ? 99 : 0) + (item.hasGiftBox ? 99 : 0) + (item.hasNfc ? 80 : 0) + itemBackPrice) * item.quantity;
       html += `
         <div class="tz-cart-item" data-item-id="${item.id}">
-          <img src="${item.poster || 'POSTER 1.png'}" alt="${item.name}" class="tz-item-thumb" />
+          <img src="${item.poster || 'assets/img/posters/poster-1.png'}" alt="${item.name}" class="tz-item-thumb" />
           <div class="tz-item-details">
             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
               <div class="tz-item-name">
