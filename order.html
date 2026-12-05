@@ -2402,8 +2402,6 @@
       min-height: 42px;
     }
     .rzp-btn-wrap.is-locked .rzp-btn-slot {
-      opacity: 0.35;
-      filter: grayscale(0.6);
       pointer-events: none !important;
       user-select: none;
     }
@@ -2412,40 +2410,13 @@
       position: absolute;
       inset: 0;
       z-index: 6;
-      cursor: not-allowed;
+      cursor: pointer;
       background: transparent;
       border: none;
       padding: 0;
     }
     .rzp-btn-wrap.is-locked .rzp-lock-shield {
       display: block;
-    }
-    .payment-lock-hint {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-family: 'DM Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--gold);
-      background: rgba(229, 184, 76, 0.08);
-      border: 1px dashed rgba(229, 184, 76, 0.32);
-      border-radius: 4px;
-      padding: 7px 10px;
-      width: 100%;
-      text-align: center;
-      line-height: 1.35;
-    }
-    .payment-lock-hint.is-visible {
-      display: flex;
-    }
-    .btn-order-wa.is-locked,
-    .mobile-sticky-btn-order.is-locked {
-      opacity: 0.4;
-      filter: grayscale(0.5);
-      cursor: not-allowed;
-      box-shadow: none;
-      transform: none !important;
     }
     .rzp-btn-wrap form {
       margin: 0;
@@ -4036,13 +4007,10 @@
 
             <!-- Order Action Buttons -->
             <div class="order-actions">
-              <div class="payment-lock-hint is-visible" id="paymentLockHint" role="status">
-                🔒 Paste your Spotify link above to unlock payment
-              </div>
               <!-- Razorpay Secure Online Payment (Metal Keychain Only: 1/2/3 Keychains × No Text / Text) -->
               <div class="razorpay-payment-box" id="razorpayPaymentBox">
-                <div class="rzp-btn-wrap is-locked" id="razorpayBtnWrap" aria-disabled="true">
-                  <button type="button" class="rzp-lock-shield" id="rzpLockShield" aria-label="Paste your Spotify link above to unlock payment" title="Paste your Spotify link above to enable payment"></button>
+                <div class="rzp-btn-wrap is-locked" id="razorpayBtnWrap">
+                  <button type="button" class="rzp-lock-shield" id="rzpLockShield" aria-label="Pay Now"></button>
                   <div class="rzp-btn-slot" id="rzpSlotNone1" data-back="none" data-qty="1">
                     <form><script src="https://checkout.razorpay.com/v1/payment-button.js" data-payment_button_id="pl_U6rupM9Ml50q3e" async> </script> </form>
                   </div>
@@ -7029,9 +6997,11 @@
       let items = cart;
       if (items.length === 0) {
         if (!validateKeychainDetails()) {
-          showToast('⚠️ Please fill in all customization details before checkout.');
-          const customCard = document.getElementById('customFieldsSpotify');
-          if (customCard) customCard.scrollIntoView({ behavior: 'smooth' });
+          showToast('⚠️ Please fill in all customization details before paying.');
+          const focusTarget = (document.activeElement && document.activeElement !== document.body && document.activeElement.scrollIntoView)
+            ? document.activeElement
+            : (spotifyUrlInput || document.getElementById('customFieldsSpotify'));
+          if (focusTarget) focusTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
           return null;
         }
         items = [getCurrentConfigItem()];
@@ -7348,13 +7318,14 @@
     }
 
     function promptSpotifyLinkFirst() {
+      validateKeychainDetails();
       const spotifyErr = document.getElementById('spotifyUrlError');
       if (spotifyUrlInput) {
-        showFieldError(spotifyUrlInput, spotifyErr, 'Please paste your Spotify link first to unlock payment.');
+        showFieldError(spotifyUrlInput, spotifyErr, 'Please paste your Spotify link before paying.');
         spotifyUrlInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
         setTimeout(() => spotifyUrlInput.focus(), 250);
       }
-      showToast('🔒 Paste your Spotify link first to unlock payment.');
+      showToast('⚠️ Please paste your Spotify link first.');
     }
 
     function syncPaymentGateUI() {
@@ -7363,24 +7334,8 @@
       const locked = isMetal && !unlocked;
 
       const rzpWrap = document.getElementById('razorpayBtnWrap');
-      const lockHint = document.getElementById('paymentLockHint');
-      const btnWa = document.getElementById('btnOrderWhatsapp');
-      const btnStickyOrder = document.getElementById('mobileStickyBtnOrder');
-
       if (rzpWrap) {
         rzpWrap.classList.toggle('is-locked', locked);
-        rzpWrap.setAttribute('aria-disabled', String(locked));
-      }
-      if (lockHint) {
-        lockHint.classList.toggle('is-visible', locked);
-      }
-      if (btnWa) {
-        btnWa.classList.toggle('is-locked', locked);
-        btnWa.setAttribute('aria-disabled', String(locked));
-      }
-      if (btnStickyOrder) {
-        btnStickyOrder.classList.toggle('is-locked', locked);
-        btnStickyOrder.setAttribute('aria-disabled', String(locked));
       }
     }
 
